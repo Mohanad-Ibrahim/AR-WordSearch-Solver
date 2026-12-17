@@ -57,6 +57,30 @@ One detection in 120 frames (0.83%), 116 frames tracked, average 100.2 points, 1
 
 [Recovery](../results/recovery.json) records settled synthetic obstruction tests and state sequences. The 230×230 rectangle covers 25% of a 460×460 grid. Finger, rectangle and pen obscured 2,871, 13,830 and 1,910 highlighted pixels respectively. Zero pixels were painted on the object masks at the measured frames. Visible overlay fractions were 82%, 46% and 76%. A sharp half-page shadow reduced visibility to 80%. Global dimming retained almost all highlights. A different same-sized board triggered LOST immediately and TRACK on the sixth frame. Removing and returning the board restored TRACK after five returned frames. Human occluders and real lighting require separate tests.
 
+## Tracking revision of 17 December 2026
+
+39 tests pass. This section replaces the tracking and recovery figures above. Evaluation labels now come from the original archives in `references`, so editing a list in `assets/word_lists` cannot change the truth.
+
+**Synthetic movement.** `python -m experiments.motion` simulates repeated frames, exposure blur, noise, JPEG, clutter and the caption. Eight seconds, three seeds, 720p. A frame counts as tracked when at least 70% of the grid is visible, the right puzzle is shown and the mean corner error stays below 0.35 cell. Raw rows are in [tracking.json](../results/tracking.json).
+
+| Scenario | Before | After | | Scenario | Before | After |
+|---|---|---|---|---|---|---|
+| Still, rotation, tilt, zoom | 100% | 100% | | Motion blur | 42.8% | 100% |
+| Horizontal | 43.9% | 100% | | Caption over the page | 45.2% | 100% |
+| Vertical | 73.6% | 100% | | Hand, pen while moving | 74.7% | 100% |
+| Hand shake | 76.3% | 100% | | Page covered, then shown | 97.9% | 100% |
+| Combined | 74.7% | 100% | | Page leaves and returns | 77.3% | 95.2% |
+| Fast | 17.4% | 100% | | Puzzle replaced | 46.5% | 93.4% |
+| Partly outside the image | 18.9% | 100% | | | | |
+
+Movement scenarios use one or two full detections each. No stale overlay was drawn (earlier: up to 86 frames per scenario). The replacement figure includes about 0.5 s to read the new puzzle. Median engine time rose from about 9 to 13 ms.
+
+**Genuine pixels, artificial movement.** 51 saved captures, one step each, combining a jump up to one cell, zoom up to 8% and rotation up to 5°. Correct poses 459/765 before, 739/765 after. Five were wrong, and 21 rejected. Verification then runs on every tracked pose.
+
+**Genuine detection.** 35/51 before, 45/51 after, no wrong dimensions. These captures were saved by the earlier version while it worked, so they are easier than average.
+
+**Known failures.** The green outline may cross a pen or finger on the frame line for a few frames (6 of 119, at most 88 pixels). Highlights did not leak. Six genuine captures are still not detected from a single frame. Physical tracking has **not** been measured for this version.
+
 ## Genuine snapshots
 
 Use only captures of the same puzzle in a scoring folder. Press S approximately ten times across distances, rotations, lighting and tilt. Keep an accompanying note of conditions and any wrong selection. For Atlas use

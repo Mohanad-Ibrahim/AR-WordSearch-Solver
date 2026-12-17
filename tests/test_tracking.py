@@ -143,6 +143,8 @@ class Display(unittest.TestCase):
         out = e.process(BLANK)
         self.assertIsNone(e.overlay)
         np.testing.assert_array_equal(out,BLANK)
+        e.process(BLANK)
+        self.assertIn("solution kept",e.note)
         hidden = dashboard(frame,e,20)
         # Below the state lines the panel keeps the found and missing words.
         np.testing.assert_array_equal(hidden[180:,-280:],shown[180:,-280:])

@@ -115,7 +115,7 @@ class Engine:
         self.grids = detect(g,self.cfg,self.debug)
         self.mark("detect")
         if not self.grids:
-            self.note = "No regular letter grid"
+            self.note = "Page hidden, solution kept" if self.known else "No regular letter grid"
 
     def begin(self,g):
         """Start reading the selected grid."""

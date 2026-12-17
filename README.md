@@ -58,7 +58,7 @@ The AVI is generated test footage. The print directory demonstrates stepping ove
 | Q or Esc | Exit |
 | Space | Pause or resume video, advance a still |
 | S | Save original to snapshots and dashboard to results/captures |
-| R | Clear cached pose and answer, reacquire nearest |
+| R | Forget every solved puzzle, reacquire nearest |
 | D | Toggle twelve diagnostic panes |
 | N | Cycle candidate and reacquire |
 
@@ -72,6 +72,7 @@ Verified in existing Python 3.11.15 with NumPy 2.4.6 and opencv-python 5.0.0.93.
 
 * Camera unavailable? Close other capture applications, check Windows camera access and try index 1. Capture requests 1280×720. Inspect actual dimensions in the metrics file.
 * Stuck in SEARCH? Include an unbroken dark border. Reduce glare and move closer. Aim for 28 or more original pixels per cell. A larger canonical pitch cannot restore missing strokes.
+* Page hidden or lost? The answer is kept. Show the page again and the highlights return without a new reading.
 * Repeated LOCK or LOST? Hold the page flat, increase light, uncover it and press R. Start clear before using a hand or pen. A sharp shadow can suppress valid strokes. A thin or low-contrast obstruction can escape masking. Very similar replacement puzzles can escape identity checks.
 * Wrong grid? Center the intended one and press R, or use N. If the file cannot decode, try the included MJPEG AVI. Headless output works without a desktop.
 

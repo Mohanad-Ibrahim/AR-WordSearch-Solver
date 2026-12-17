@@ -33,7 +33,7 @@ Authority is the eight-page course description in references. Page 1 identifies 
 | T5 status, colored found words, missing words, uncertainty, FPS | view.dashboard | results/example_1.png.dashboard.png and live video GUI | Render verified |
 | T5 hide covered areas, measure four corner errors | Reference.compare, overlay.project, experiments.video | recovery.json zero observed synthetic leaks, timing.json independent four-corner errors | Real hands and pens pending |
 | T5 combined command, debug and reset | app.main, debug_view, Engine.reset | static CLI, Windows launcher, diagnostics, 120-frame playback | Camera and physical key interaction pending |
-| 8 package, README, requirements, tests, results, log | project root and results | 18 tests passed and evidence saved | Prepared |
+| 8 package, README, requirements, tests, results, log | project root and results | 39 tests passed and evidence saved | Prepared |
 | 8 report PDF, member contributions, real captures, continuous 2–4 minute recording, individual evaluation with new puzzle | SUBMISSION.md | Outline and protocol provided | Pending owner and team |
 
 T6, B1 and B2 remain separate future work per the project request. The rejection checks and distortion samples do not certify every unseen input.

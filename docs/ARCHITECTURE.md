@@ -23,7 +23,8 @@ consecutive gray frames -> LK -> RANSAC -> current Grid -> aligned mask
 | preprocessing, detector | Noise reduction, thresholding, line removal, contours, lattice and projection evidence |
 | reader | Glyph masks, normalization, cached vectors, structural features and candidate scores |
 | words, solve | Eight-direction paths, alternative checks, orientation ranking, vote and Solution |
-| tracker, occlusion | Point histories, reference alignment, geometric checks, local suppression and identity |
+| memory | Solved puzzles kept apart from their pose, recovery by outline or ORB |
+| tracker, occlusion | Coarse search, point histories, reference alignment, geometric checks, local suppression and identity |
 | engine | Five states, stage timings, invalidation, cached solution and overlay |
 | overlay, view | BGRA construction, projection, display and debug tiles |
 
@@ -38,16 +39,16 @@ Grid.H maps full camera pixels to the rectangle from (0,0) to (cols·cell−1, r
 ```text
 SEARCH -> LOCK -> READ -> TRACK
    ^        |       |        |
-   +-- LOST <-------+--------+
-            ^       |
-            +-------+   invalid pose, timeout or changed content
+   +-- LOST <-------+--------+   invalid pose, timeout or changed content
+   |
+   +---------> TRACK             a remembered page returns, nothing is read again
 ```
 
 1. SEARCH performs full detection. Each candidate has its own Grid. Pick by distance to center and the requested index. No lattice means no overlay.
 2. LOCK seeds dispersed points. Two successive low-motion, sufficiently sharp updates permit reading. A 65-update initialization timeout triggers a retry.
 3. READ scores four rotations once, searches each and chooses the word-supported orientation. It saves a small clear reference, restarts flow in the chosen coordinates and adds two more clear score arrays. The average winning fraction must reach 0.88 and mean winning score 0.78. Search runs again only if voting changes the matrix. Alternatives changing alone leave the initial word decisions cached.
 4. TRACK reuses the recognized cells, matches and premultiplied layer. Pose follows each new frame. Periodically, or when residuals rise or points fall, a small reference-to-current LK alignment corrects drift. Content verification runs every tracked frame. Only the visible part of the cached layer is projected. Full recognition is dormant.
-5. LOST clears geometry, samples, tracking, reference and overlay immediately. The next frame starts SEARCH. Reset and cycling also invalidate the solution. A static image explicitly bypasses stability and voting. Directory images are independent.
+5. LOST clears the pose and the drawn overlay immediately. `Puzzle` keeps the solution, layer and reference of the current and two earlier pages. SEARCH first compares every outline with those references and then tries ORB. A match resumes TRACK. Another puzzle is read after one sharp sighting in the old position or twelve elsewhere. Only reset (R) and cycling (N) forget the solutions. A static image explicitly bypasses stability and voting. Directory images are independent.
 
 Templates are loaded once from `assets/templates/fonts.npz`. The bank contains rendered masks and font metadata. No runtime import reaches `experiments`, `tests`, HTML, solution images or PDF. The CLI supplies the requested text list. `experiments/truth.py` is an evaluation boundary. All data paths in the example commands assume the project root.
 

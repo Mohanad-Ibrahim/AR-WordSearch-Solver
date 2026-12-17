@@ -63,3 +63,18 @@ RANSAC repeatedly fits four-point homographies and counts correspondences within
 `Reference.compare` uses 24 pixels per cell. Divide grayscale by a local dilation, blur, center each inner 18×18 patch and normalize its vector. A dot product below 0.72 suggests changed cell structure. Absolute intensity changes above 90 or sufficiently increased saturation also form a mask. Opening removes isolated pixels and closing joins fragments. Strong regions block entire cells. Dilation adds safety at boundaries. If more than 43% of cells fall below 0.76 or median correlation falls below 0.75, drop the puzzle. A 25% cover can leave enough intact letters for tracking. Similar replacements, hard shadows and gray pens on dark ink are difficult. The initial reference never absorbs occluded frames.
 
 `overlay.layer` draws rounded strokes of width about 0.64 pitch with alpha 129/255. Overlap uses source-over composition. Store premultiplied color P=αC and α together. For a second stroke, Pnew=α₂C₂+(1−α₂)Pold. `project` zeroes covered pixels in a copy, warps all four channels through the inverse grid homography into the camera bounding box and adds P+(1−α)·frame. Red 240 over gray 100 at half opacity gives red 170. Premultiplication avoids dark fringes during interpolation. The legend uses the same palette as the line layer.
+
+## Tracking revision
+
+**Problem.** A letter grid is a repeating texture. When the page moves more than about half a cell between two frames, Lucas–Kanade finds a similar stroke in the neighbouring letter. The points then disagree, or all slip by one cell and still fit one homography. DroidCam makes the jumps larger. The driver returns 30 frames per second, yet 39–48% of them repeat the previous image.
+
+| Step | Code | Why this method |
+|---|---|---|
+| Repeated frame | `Engine.process` | Identical pixels carry no movement. Return the last output. |
+| Coarse jump | `tracker.shrink`, `coarse_shifts` | `matchTemplate` (Lab 6) on a quarter-size frame. One letter repeats, the arrangement of all letters does not. A difference of two Gaussians removes thin strokes, which stop matching after a small zoom, and large blobs such as a hand. |
+| Alternatives | `Tracker.step` | Zoom and rotation weaken the peak. Three peaks and "no movement" are tried until half of the points agree. |
+| Fine motion | `Tracker.flow` | Pyramidal LK starts from the coarse jump, so only a small remainder is left. Round trip under 1.4 px, then RANSAC for one plane. |
+| Verification | `Reference.compare` | Subtract the average letter from each cell. What is left is specific to the letter, so a slip by one cell or another puzzle scores near zero. Expected motion blur is applied to the reference first. |
+| Recovery | `memory.by_outline`, `by_features` | Four corners give the pose directly. ORB (Lab 6) works if a corner is hidden. `USAC_PROSAC` is RANSAC that samples the best matches first. It took 8 ms instead of 75 ms and found the page as often. |
+
+**Detection under the caption.** White DroidCam text cuts notches into the printed frame, so its contour is no longer a quadrilateral. `convexHull` closes the notches. The size-variation limit that rejects printed dots dropped from .025 to .015 because capitals of similar size were rejected too.
