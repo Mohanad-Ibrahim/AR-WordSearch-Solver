@@ -1,0 +1,1206 @@
+[
+  {
+    "name": "still",
+    "seed": 0,
+    "frames": 240,
+    "visible": 236,
+    "tracked": 236,
+    "losses": 0,
+    "recovery_s": [],
+    "open_gap": false,
+    "error_px": [
+      0.39344581961631775,
+      0.4061506986618042
+    ],
+    "flicker": 0.0,
+    "stale": 0.0,
+    "leak_px": 0,
+    "detections": 1,
+    "ms": [
+      13.932600000771345,
+      17.459750000398344
+    ],
+    "reasons": {}
+  },
+  {
+    "name": "still",
+    "seed": 1,
+    "frames": 240,
+    "visible": 236,
+    "tracked": 236,
+    "losses": 0,
+    "recovery_s": [],
+    "open_gap": false,
+    "error_px": [
+      0.7728230953216553,
+      0.7842898517847061
+    ],
+    "flicker": 0.0,
+    "stale": 0.0,
+    "leak_px": 0,
+    "detections": 1,
+    "ms": [
+      15.014900000096532,
+      18.610225000429637
+    ],
+    "reasons": {}
+  },
+  {
+    "name": "still",
+    "seed": 2,
+    "frames": 240,
+    "visible": 236,
+    "tracked": 236,
+    "losses": 0,
+    "recovery_s": [],
+    "open_gap": false,
+    "error_px": [
+      0.2970906049013138,
+      0.30075444281101227
+    ],
+    "flicker": 0.0,
+    "stale": 0.0,
+    "leak_px": 0,
+    "detections": 1,
+    "ms": [
+      12.8789999998844,
+      29.43989999948826
+    ],
+    "reasons": {}
+  },
+  {
+    "name": "pan_x",
+    "seed": 0,
+    "frames": 240,
+    "visible": 236,
+    "tracked": 236,
+    "losses": 0,
+    "recovery_s": [],
+    "open_gap": false,
+    "error_px": [
+      0.2839553952217102,
+      1.4399765729904175
+    ],
+    "flicker": 0.0,
+    "stale": 0.0,
+    "leak_px": 0,
+    "detections": 1,
+    "ms": [
+      12.805749999643012,
+      15.8234249997804
+    ],
+    "reasons": {}
+  },
+  {
+    "name": "pan_x",
+    "seed": 1,
+    "frames": 240,
+    "visible": 236,
+    "tracked": 236,
+    "losses": 0,
+    "recovery_s": [],
+    "open_gap": false,
+    "error_px": [
+      0.5396844744682312,
+      1.5451467633247375
+    ],
+    "flicker": 0.0,
+    "stale": 0.0,
+    "leak_px": 0,
+    "detections": 1,
+    "ms": [
+      14.299200001005374,
+      17.75314999940747
+    ],
+    "reasons": {}
+  },
+  {
+    "name": "pan_x",
+    "seed": 2,
+    "frames": 240,
+    "visible": 236,
+    "tracked": 236,
+    "losses": 0,
+    "recovery_s": [],
+    "open_gap": false,
+    "error_px": [
+      0.3379862904548645,
+      1.4374680817127228
+    ],
+    "flicker": 0.0,
+    "stale": 0.0,
+    "leak_px": 0,
+    "detections": 1,
+    "ms": [
+      12.748850001116807,
+      29.282824999881996
+    ],
+    "reasons": {}
+  },
+  {
+    "name": "pan_y",
+    "seed": 0,
+    "frames": 240,
+    "visible": 236,
+    "tracked": 236,
+    "losses": 0,
+    "recovery_s": [],
+    "open_gap": false,
+    "error_px": [
+      0.43899691104888916,
+      1.0662318468093872
+    ],
+    "flicker": 0.0,
+    "stale": 0.0,
+    "leak_px": 0,
+    "detections": 1,
+    "ms": [
+      13.187800000196148,
+      15.219549999528681
+    ],
+    "reasons": {}
+  },
+  {
+    "name": "pan_y",
+    "seed": 1,
+    "frames": 240,
+    "visible": 236,
+    "tracked": 236,
+    "losses": 0,
+    "recovery_s": [],
+    "open_gap": false,
+    "error_px": [
+      0.7171386480331421,
+      1.1847650110721588
+    ],
+    "flicker": 0.0,
+    "stale": 0.0,
+    "leak_px": 0,
+    "detections": 1,
+    "ms": [
+      14.53514999957406,
+      17.280274998938694
+    ],
+    "reasons": {}
+  },
+  {
+    "name": "pan_y",
+    "seed": 2,
+    "frames": 240,
+    "visible": 236,
+    "tracked": 236,
+    "losses": 0,
+    "recovery_s": [],
+    "open_gap": false,
+    "error_px": [
+      0.30627864599227905,
+      1.111053466796875
+    ],
+    "flicker": 0.0,
+    "stale": 0.0,
+    "leak_px": 0,
+    "detections": 1,
+    "ms": [
+      12.374650000310794,
+      28.2949750003354
+    ],
+    "reasons": {}
+  },
+  {
+    "name": "rotate",
+    "seed": 0,
+    "frames": 240,
+    "visible": 236,
+    "tracked": 236,
+    "losses": 0,
+    "recovery_s": [],
+    "open_gap": false,
+    "error_px": [
+      1.0482847690582275,
+      1.3000546991825104
+    ],
+    "flicker": 0.0,
+    "stale": 0.0,
+    "leak_px": 0,
+    "detections": 1,
+    "ms": [
+      13.366900000619353,
+      17.471124999701715
+    ],
+    "reasons": {}
+  },
+  {
+    "name": "rotate",
+    "seed": 1,
+    "frames": 240,
+    "visible": 236,
+    "tracked": 236,
+    "losses": 0,
+    "recovery_s": [],
+    "open_gap": false,
+    "error_px": [
+      1.2240817546844482,
+      1.4440252482891083
+    ],
+    "flicker": 0.0,
+    "stale": 0.0,
+    "leak_px": 0,
+    "detections": 1,
+    "ms": [
+      14.550249999956577,
+      21.832174998962728
+    ],
+    "reasons": {}
+  },
+  {
+    "name": "rotate",
+    "seed": 2,
+    "frames": 240,
+    "visible": 236,
+    "tracked": 236,
+    "losses": 0,
+    "recovery_s": [],
+    "open_gap": false,
+    "error_px": [
+      0.5472049117088318,
+      0.9123877584934235
+    ],
+    "flicker": 0.0,
+    "stale": 0.0,
+    "leak_px": 0,
+    "detections": 1,
+    "ms": [
+      13.480849999723432,
+      33.58147499966435
+    ],
+    "reasons": {}
+  },
+  {
+    "name": "tilt",
+    "seed": 0,
+    "frames": 240,
+    "visible": 236,
+    "tracked": 236,
+    "losses": 0,
+    "recovery_s": [],
+    "open_gap": false,
+    "error_px": [
+      0.38845643401145935,
+      0.5656471848487854
+    ],
+    "flicker": 0.0,
+    "stale": 0.0,
+    "leak_px": 0,
+    "detections": 1,
+    "ms": [
+      13.180899999497342,
+      19.13877499919181
+    ],
+    "reasons": {}
+  },
+  {
+    "name": "tilt",
+    "seed": 1,
+    "frames": 240,
+    "visible": 236,
+    "tracked": 236,
+    "losses": 0,
+    "recovery_s": [],
+    "open_gap": false,
+    "error_px": [
+      0.7653192579746246,
+      0.9039471000432968
+    ],
+    "flicker": 5.079107092973055e-05,
+    "stale": 0.0,
+    "leak_px": 0,
+    "detections": 1,
+    "ms": [
+      15.764700000545417,
+      23.152499999923748
+    ],
+    "reasons": {}
+  },
+  {
+    "name": "tilt",
+    "seed": 2,
+    "frames": 240,
+    "visible": 236,
+    "tracked": 236,
+    "losses": 0,
+    "recovery_s": [],
+    "open_gap": false,
+    "error_px": [
+      0.25991207361221313,
+      0.3474102020263672
+    ],
+    "flicker": 0.0,
+    "stale": 0.0,
+    "leak_px": 0,
+    "detections": 1,
+    "ms": [
+      12.493950000134646,
+      29.813774999638554
+    ],
+    "reasons": {}
+  },
+  {
+    "name": "zoom",
+    "seed": 0,
+    "frames": 240,
+    "visible": 236,
+    "tracked": 236,
+    "losses": 0,
+    "recovery_s": [],
+    "open_gap": false,
+    "error_px": [
+      0.30941545963287354,
+      0.5579201579093933
+    ],
+    "flicker": 0.0,
+    "stale": 0.0,
+    "leak_px": 0,
+    "detections": 1,
+    "ms": [
+      12.900349999654281,
+      16.101849999813567
+    ],
+    "reasons": {}
+  },
+  {
+    "name": "zoom",
+    "seed": 1,
+    "frames": 240,
+    "visible": 236,
+    "tracked": 236,
+    "losses": 0,
+    "recovery_s": [],
+    "open_gap": false,
+    "error_px": [
+      0.6441116333007812,
+      0.9179607331752777
+    ],
+    "flicker": 0.0,
+    "stale": 0.0,
+    "leak_px": 0,
+    "detections": 1,
+    "ms": [
+      14.224499999727414,
+      17.927625000083935
+    ],
+    "reasons": {}
+  },
+  {
+    "name": "zoom",
+    "seed": 2,
+    "frames": 240,
+    "visible": 236,
+    "tracked": 236,
+    "losses": 0,
+    "recovery_s": [],
+    "open_gap": false,
+    "error_px": [
+      0.5412961840629578,
+      1.2532885670661926
+    ],
+    "flicker": 0.0,
+    "stale": 0.0,
+    "leak_px": 0,
+    "detections": 1,
+    "ms": [
+      12.381499998809886,
+      29.996650000612135
+    ],
+    "reasons": {}
+  },
+  {
+    "name": "shake",
+    "seed": 0,
+    "frames": 240,
+    "visible": 236,
+    "tracked": 236,
+    "losses": 0,
+    "recovery_s": [],
+    "open_gap": false,
+    "error_px": [
+      0.41610047221183777,
+      1.2311984598636627
+    ],
+    "flicker": 0.0,
+    "stale": 0.0,
+    "leak_px": 0,
+    "detections": 1,
+    "ms": [
+      12.91754999965633,
+      15.959925000970543
+    ],
+    "reasons": {}
+  },
+  {
+    "name": "shake",
+    "seed": 1,
+    "frames": 240,
+    "visible": 236,
+    "tracked": 236,
+    "losses": 0,
+    "recovery_s": [],
+    "open_gap": false,
+    "error_px": [
+      0.8052768409252167,
+      1.4042424857616425
+    ],
+    "flicker": 0.0,
+    "stale": 0.0,
+    "leak_px": 0,
+    "detections": 1,
+    "ms": [
+      14.327899999443616,
+      17.62855000106356
+    ],
+    "reasons": {}
+  },
+  {
+    "name": "shake",
+    "seed": 2,
+    "frames": 240,
+    "visible": 236,
+    "tracked": 236,
+    "losses": 0,
+    "recovery_s": [],
+    "open_gap": false,
+    "error_px": [
+      0.3831678628921509,
+      1.2079548835754395
+    ],
+    "flicker": 0.0,
+    "stale": 0.0,
+    "leak_px": 0,
+    "detections": 1,
+    "ms": [
+      12.604450000253564,
+      28.414975000487175
+    ],
+    "reasons": {}
+  },
+  {
+    "name": "combined",
+    "seed": 0,
+    "frames": 240,
+    "visible": 236,
+    "tracked": 236,
+    "losses": 0,
+    "recovery_s": [],
+    "open_gap": false,
+    "error_px": [
+      0.6688722372055054,
+      0.860365092754364
+    ],
+    "flicker": 0.0,
+    "stale": 0.0,
+    "leak_px": 0,
+    "detections": 1,
+    "ms": [
+      12.85115000064252,
+      16.21235000084198
+    ],
+    "reasons": {}
+  },
+  {
+    "name": "combined",
+    "seed": 1,
+    "frames": 240,
+    "visible": 236,
+    "tracked": 236,
+    "losses": 0,
+    "recovery_s": [],
+    "open_gap": false,
+    "error_px": [
+      0.8267092704772949,
+      1.081628829240799
+    ],
+    "flicker": 0.0,
+    "stale": 0.0,
+    "leak_px": 0,
+    "detections": 1,
+    "ms": [
+      14.17345000027126,
+      19.21639999955005
+    ],
+    "reasons": {}
+  },
+  {
+    "name": "combined",
+    "seed": 2,
+    "frames": 240,
+    "visible": 236,
+    "tracked": 236,
+    "losses": 0,
+    "recovery_s": [],
+    "open_gap": false,
+    "error_px": [
+      0.4160567820072174,
+      0.5812087655067444
+    ],
+    "flicker": 0.0,
+    "stale": 0.0,
+    "leak_px": 0,
+    "detections": 1,
+    "ms": [
+      12.361349999991944,
+      30.10455000003276
+    ],
+    "reasons": {}
+  },
+  {
+    "name": "fast",
+    "seed": 0,
+    "frames": 240,
+    "visible": 236,
+    "tracked": 236,
+    "losses": 0,
+    "recovery_s": [],
+    "open_gap": false,
+    "error_px": [
+      2.2060530185699463,
+      2.456636905670166
+    ],
+    "flicker": 0.0,
+    "stale": 0.0,
+    "leak_px": 0,
+    "detections": 1,
+    "ms": [
+      13.303149999956076,
+      17.153050000160874
+    ],
+    "reasons": {}
+  },
+  {
+    "name": "fast",
+    "seed": 1,
+    "frames": 240,
+    "visible": 236,
+    "tracked": 236,
+    "losses": 0,
+    "recovery_s": [],
+    "open_gap": false,
+    "error_px": [
+      2.2458471059799194,
+      2.6227607131004333
+    ],
+    "flicker": 0.0020824339081189527,
+    "stale": 0.0,
+    "leak_px": 0,
+    "detections": 1,
+    "ms": [
+      14.939699999558798,
+      20.55452500053434
+    ],
+    "reasons": {}
+  },
+  {
+    "name": "fast",
+    "seed": 2,
+    "frames": 240,
+    "visible": 236,
+    "tracked": 236,
+    "losses": 0,
+    "recovery_s": [],
+    "open_gap": false,
+    "error_px": [
+      2.079179525375366,
+      2.273418128490448
+    ],
+    "flicker": 0.0,
+    "stale": 0.0,
+    "leak_px": 0,
+    "detections": 1,
+    "ms": [
+      13.766900000518945,
+      32.31450000021141
+    ],
+    "reasons": {}
+  },
+  {
+    "name": "edge",
+    "seed": 0,
+    "frames": 240,
+    "visible": 236,
+    "tracked": 236,
+    "losses": 0,
+    "recovery_s": [],
+    "open_gap": false,
+    "error_px": [
+      0.8573711812496185,
+      1.109405279159546
+    ],
+    "flicker": 0.002145922746781116,
+    "stale": 0.0,
+    "leak_px": 0,
+    "detections": 1,
+    "ms": [
+      12.832199999138538,
+      15.354075000232115
+    ],
+    "reasons": {}
+  },
+  {
+    "name": "edge",
+    "seed": 1,
+    "frames": 240,
+    "visible": 231,
+    "tracked": 231,
+    "losses": 0,
+    "recovery_s": [],
+    "open_gap": false,
+    "error_px": [
+      1.3596014976501465,
+      1.5413104891777039
+    ],
+    "flicker": 0.0016795431642593216,
+    "stale": 0.0,
+    "leak_px": 0,
+    "detections": 2,
+    "ms": [
+      14.130100000329548,
+      16.928400000324473
+    ],
+    "reasons": {}
+  },
+  {
+    "name": "edge",
+    "seed": 2,
+    "frames": 240,
+    "visible": 236,
+    "tracked": 236,
+    "losses": 0,
+    "recovery_s": [],
+    "open_gap": false,
+    "error_px": [
+      0.6809719800949097,
+      0.7736225128173828
+    ],
+    "flicker": 0.002670940170940171,
+    "stale": 0.0,
+    "leak_px": 0,
+    "detections": 1,
+    "ms": [
+      12.60424999964016,
+      27.7246250011558
+    ],
+    "reasons": {}
+  },
+  {
+    "name": "leave",
+    "seed": 0,
+    "frames": 240,
+    "visible": 182,
+    "tracked": 172,
+    "losses": 1,
+    "recovery_s": [
+      2.1333333333333333
+    ],
+    "open_gap": false,
+    "error_px": [
+      0.3931690752506256,
+      0.40701458007097246
+    ],
+    "flicker": 0.0,
+    "stale": 0.0,
+    "leak_px": 0,
+    "detections": 66,
+    "ms": [
+      13.804799999888928,
+      21.376300000156334
+    ],
+    "reasons": {
+      "Content changed": 1
+    }
+  },
+  {
+    "name": "leave",
+    "seed": 1,
+    "frames": 240,
+    "visible": 182,
+    "tracked": 174,
+    "losses": 1,
+    "recovery_s": [
+      2.066666666666667
+    ],
+    "open_gap": false,
+    "error_px": [
+      0.7722245454788208,
+      0.8831429481506348
+    ],
+    "flicker": 0.0,
+    "stale": 0.0,
+    "leak_px": 0,
+    "detections": 64,
+    "ms": [
+      15.233899999657297,
+      21.468575000199053
+    ],
+    "reasons": {
+      "Pose lost: 6 of 156 points survived the round trip": 1
+    }
+  },
+  {
+    "name": "leave",
+    "seed": 2,
+    "frames": 240,
+    "visible": 182,
+    "tracked": 174,
+    "losses": 1,
+    "recovery_s": [
+      2.066666666666667
+    ],
+    "open_gap": false,
+    "error_px": [
+      0.2980113923549652,
+      0.6377348244190214
+    ],
+    "flicker": 0.0,
+    "stale": 0.0,
+    "leak_px": 0,
+    "detections": 64,
+    "ms": [
+      12.592650000442518,
+      29.10212499955378
+    ],
+    "reasons": {
+      "Pose lost: 2 of 133 points survived the round trip": 1
+    }
+  },
+  {
+    "name": "blur",
+    "seed": 0,
+    "frames": 240,
+    "visible": 236,
+    "tracked": 236,
+    "losses": 0,
+    "recovery_s": [],
+    "open_gap": false,
+    "error_px": [
+      2.1284961700439453,
+      2.5910797119140625
+    ],
+    "flicker": 0.0,
+    "stale": 0.0,
+    "leak_px": 0,
+    "detections": 1,
+    "ms": [
+      12.906400000247231,
+      18.743124999673455
+    ],
+    "reasons": {}
+  },
+  {
+    "name": "blur",
+    "seed": 1,
+    "frames": 240,
+    "visible": 236,
+    "tracked": 236,
+    "losses": 0,
+    "recovery_s": [],
+    "open_gap": false,
+    "error_px": [
+      2.9543941020965576,
+      3.2052846550941467
+    ],
+    "flicker": 0.0027935089011351805,
+    "stale": 0.0,
+    "leak_px": 0,
+    "detections": 3,
+    "ms": [
+      14.783849999730592,
+      19.69604999976582
+    ],
+    "reasons": {}
+  },
+  {
+    "name": "blur",
+    "seed": 2,
+    "frames": 240,
+    "visible": 236,
+    "tracked": 236,
+    "losses": 0,
+    "recovery_s": [],
+    "open_gap": false,
+    "error_px": [
+      1.0315672159194946,
+      1.9618546068668365
+    ],
+    "flicker": 0.0,
+    "stale": 0.0,
+    "leak_px": 0,
+    "detections": 1,
+    "ms": [
+      12.353499999335327,
+      28.9451999992707
+    ],
+    "reasons": {}
+  },
+  {
+    "name": "caption",
+    "seed": 0,
+    "frames": 240,
+    "visible": 236,
+    "tracked": 236,
+    "losses": 0,
+    "recovery_s": [],
+    "open_gap": false,
+    "error_px": [
+      0.3059460520744324,
+      1.4889532327651978
+    ],
+    "flicker": 0.00034334763948497857,
+    "stale": 0.0,
+    "leak_px": 0,
+    "detections": 1,
+    "ms": [
+      13.286800000059884,
+      15.305399998851499
+    ],
+    "reasons": {}
+  },
+  {
+    "name": "caption",
+    "seed": 1,
+    "frames": 240,
+    "visible": 236,
+    "tracked": 236,
+    "losses": 0,
+    "recovery_s": [],
+    "open_gap": false,
+    "error_px": [
+      0.5494673550128937,
+      1.5515572428703308
+    ],
+    "flicker": 5.079107092973055e-05,
+    "stale": 0.0,
+    "leak_px": 0,
+    "detections": 1,
+    "ms": [
+      14.543800000865303,
+      17.869724999400205
+    ],
+    "reasons": {}
+  },
+  {
+    "name": "caption",
+    "seed": 2,
+    "frames": 240,
+    "visible": 236,
+    "tracked": 236,
+    "losses": 0,
+    "recovery_s": [],
+    "open_gap": false,
+    "error_px": [
+      0.36206936836242676,
+      1.476268470287323
+    ],
+    "flicker": 0.0,
+    "stale": 0.0,
+    "leak_px": 0,
+    "detections": 1,
+    "ms": [
+      12.418749999596912,
+      28.476049999426323
+    ],
+    "reasons": {}
+  },
+  {
+    "name": "hand",
+    "seed": 0,
+    "frames": 240,
+    "visible": 236,
+    "tracked": 236,
+    "losses": 0,
+    "recovery_s": [],
+    "open_gap": false,
+    "error_px": [
+      0.6664372682571411,
+      0.9186365604400635
+    ],
+    "flicker": 0.0,
+    "stale": 0.0,
+    "leak_px": 0,
+    "detections": 1,
+    "ms": [
+      13.749699999607401,
+      18.911699999534903
+    ],
+    "reasons": {}
+  },
+  {
+    "name": "hand",
+    "seed": 1,
+    "frames": 240,
+    "visible": 236,
+    "tracked": 236,
+    "losses": 0,
+    "recovery_s": [],
+    "open_gap": false,
+    "error_px": [
+      0.8213480412960052,
+      1.0826447904109955
+    ],
+    "flicker": 0.0,
+    "stale": 0.0,
+    "leak_px": 0,
+    "detections": 1,
+    "ms": [
+      15.161000000261993,
+      21.316474999821367
+    ],
+    "reasons": {}
+  },
+  {
+    "name": "hand",
+    "seed": 2,
+    "frames": 240,
+    "visible": 236,
+    "tracked": 236,
+    "losses": 0,
+    "recovery_s": [],
+    "open_gap": false,
+    "error_px": [
+      0.4241567552089691,
+      0.5967393517494202
+    ],
+    "flicker": 0.0,
+    "stale": 0.0,
+    "leak_px": 8,
+    "detections": 1,
+    "ms": [
+      12.870150000708236,
+      31.50762500035853
+    ],
+    "reasons": {}
+  },
+  {
+    "name": "pen",
+    "seed": 0,
+    "frames": 240,
+    "visible": 236,
+    "tracked": 236,
+    "losses": 0,
+    "recovery_s": [],
+    "open_gap": false,
+    "error_px": [
+      0.6657953262329102,
+      0.8615309447050095
+    ],
+    "flicker": 0.0,
+    "stale": 0.0,
+    "leak_px": 87,
+    "detections": 1,
+    "ms": [
+      12.743050000608491,
+      16.663899999912246
+    ],
+    "reasons": {}
+  },
+  {
+    "name": "pen",
+    "seed": 1,
+    "frames": 240,
+    "visible": 236,
+    "tracked": 236,
+    "losses": 0,
+    "recovery_s": [],
+    "open_gap": false,
+    "error_px": [
+      0.8224784135818481,
+      1.0829875469207764
+    ],
+    "flicker": 0.0,
+    "stale": 0.0,
+    "leak_px": 1,
+    "detections": 1,
+    "ms": [
+      14.162150000629481,
+      20.19274999929621
+    ],
+    "reasons": {}
+  },
+  {
+    "name": "pen",
+    "seed": 2,
+    "frames": 240,
+    "visible": 236,
+    "tracked": 236,
+    "losses": 0,
+    "recovery_s": [],
+    "open_gap": false,
+    "error_px": [
+      0.42357897758483887,
+      0.5725823640823364
+    ],
+    "flicker": 0.0,
+    "stale": 0.0,
+    "leak_px": 47,
+    "detections": 1,
+    "ms": [
+      12.568199999805074,
+      30.15990000039892
+    ],
+    "reasons": {}
+  },
+  {
+    "name": "covered",
+    "seed": 0,
+    "frames": 240,
+    "visible": 190,
+    "tracked": 190,
+    "losses": 0,
+    "recovery_s": [],
+    "open_gap": false,
+    "error_px": [
+      0.3933064788579941,
+      0.40701764822006226
+    ],
+    "flicker": 0.0,
+    "stale": 0.0,
+    "leak_px": 0,
+    "detections": 48,
+    "ms": [
+      5.070299999715644,
+      14.894074999574514
+    ],
+    "reasons": {
+      "Pose lost: 0 of 102 points survived the round trip": 2
+    }
+  },
+  {
+    "name": "covered",
+    "seed": 1,
+    "frames": 240,
+    "visible": 190,
+    "tracked": 190,
+    "losses": 0,
+    "recovery_s": [],
+    "open_gap": false,
+    "error_px": [
+      0.7744703888893127,
+      0.7837784379720688
+    ],
+    "flicker": 0.0,
+    "stale": 0.0,
+    "leak_px": 0,
+    "detections": 48,
+    "ms": [
+      5.636250000861764,
+      16.72794999922189
+    ],
+    "reasons": {
+      "Pose lost: 0 of 156 points survived the round trip": 2
+    }
+  },
+  {
+    "name": "covered",
+    "seed": 2,
+    "frames": 240,
+    "visible": 190,
+    "tracked": 190,
+    "losses": 0,
+    "recovery_s": [],
+    "open_gap": false,
+    "error_px": [
+      0.2943207323551178,
+      0.30303001403808594
+    ],
+    "flicker": 0.0,
+    "stale": 0.0,
+    "leak_px": 0,
+    "detections": 48,
+    "ms": [
+      4.767999999785388,
+      28.773149999324232
+    ],
+    "reasons": {
+      "Pose lost: 0 of 126 points survived the round trip": 1,
+      "Pose lost: 0 of 128 points survived the round trip": 1
+    }
+  },
+  {
+    "name": "replace",
+    "seed": 0,
+    "frames": 240,
+    "visible": 236,
+    "tracked": 220,
+    "losses": 1,
+    "recovery_s": [
+      0.5333333333333333
+    ],
+    "open_gap": false,
+    "error_px": [
+      1.0750517845153809,
+      1.439983171224594
+    ],
+    "flicker": 0.0,
+    "stale": 0.0,
+    "leak_px": 0,
+    "detections": 3,
+    "ms": [
+      12.815449999834527,
+      15.01252499929251
+    ],
+    "reasons": {
+      "Content changed": 1
+    }
+  },
+  {
+    "name": "replace",
+    "seed": 1,
+    "frames": 240,
+    "visible": 236,
+    "tracked": 219,
+    "losses": 1,
+    "recovery_s": [
+      0.5666666666666667
+    ],
+    "open_gap": false,
+    "error_px": [
+      0.9433897733688354,
+      1.55279643535614
+    ],
+    "flicker": 0.0,
+    "stale": 0.0,
+    "leak_px": 0,
+    "detections": 5,
+    "ms": [
+      14.584499998818501,
+      21.782724999866332
+    ],
+    "reasons": {
+      "Content changed": 1
+    }
+  },
+  {
+    "name": "replace",
+    "seed": 2,
+    "frames": 240,
+    "visible": 236,
+    "tracked": 222,
+    "losses": 1,
+    "recovery_s": [
+      0.4666666666666667
+    ],
+    "open_gap": false,
+    "error_px": [
+      0.8165982961654663,
+      1.4375239074230195
+    ],
+    "flicker": 0.0,
+    "stale": 0.0,
+    "leak_px": 0,
+    "detections": 3,
+    "ms": [
+      12.213150000206952,
+      29.11927499962985
+    ],
+    "reasons": {
+      "Content changed": 1
+    }
+  }
+]

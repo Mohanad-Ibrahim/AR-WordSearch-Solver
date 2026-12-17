@@ -2,6 +2,8 @@
 import cv2 as cv
 import numpy as np
 
+OUTLINE = (187,225,86)
+
 
 def palette(words):
     hsv = np.uint8([[[int(i*68.75)%180,195,245] for i,_ in enumerate(words)]])
@@ -14,6 +16,7 @@ def layer(solution):
     colors = palette(solution.matches)
     if solution.ambiguous:
         return out
+    cv.rectangle(out,(1,1),(w-2,h-2),(*OUTLINE,255),3)
     for word, matches in solution.matches.items():
         for match in matches:
             mask = np.zeros((h,w),np.uint8)

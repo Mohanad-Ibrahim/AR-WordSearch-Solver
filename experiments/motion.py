@@ -217,6 +217,7 @@ def measure(name,seed=0,seconds=8.,engine=Engine):
     rows,losses,gap,reasons = [],[],None,Counter()
     started = False
     shown = False
+    hidden = None
     for index,(frame,quad,mask,truth,seen) in enumerate(sequence(name,seconds,seed)):
         start = perf_counter()
         out = e.process(frame)
@@ -232,7 +233,13 @@ def measure(name,seed=0,seconds=8.,engine=Engine):
         good = shown and error<.35*pitch and right
         rows.append(dict(visible=visible,shown=shown,good=good,error=error,ms=ms,right=right,
                          stale=shown and (seen<.25 or not right or error>.5*pitch),
+                         flicker=None,
                          leak=int(np.any(out!=frame,axis=2)[mask>0].sum()) if shown else 0))
+        # Flicker is a highlight cell that switches although nothing covers the page.
+        now = cv.resize(e.blocked,(len(truth),)*2,interpolation=cv.INTER_AREA)>127 if shown and e.blocked is not None and not mask.any() else None
+        if now is not None and hidden is not None and now.shape==hidden.shape:
+            rows[-1]["flicker"] = float(np.mean(now!=hidden))
+        hidden = now
         if before and not shown:
             reasons[getattr(e,"reason",None) or e.note] += 1
             if visible:
@@ -249,6 +256,7 @@ def measure(name,seed=0,seconds=8.,engine=Engine):
                 tracked=sum(r["good"] for r in wanted),losses=len(losses),
                 recovery_s=recovery,open_gap=gap is not None,
                 error_px=[float(np.percentile(errors,p)) for p in (50,95)] if errors else None,
+                flicker=float(np.mean([r["flicker"] for r in rows if r["flicker"] is not None] or [0])),
                 stale=sum(r["stale"] for r in rows),leak_px=max([r["leak"] for r in rows],default=0),
                 detections=e.detections,ms=[float(np.percentile([r["ms"] for r in rows],p)) for p in (50,95)] if rows else None,
                 reasons=dict(reasons))
@@ -256,7 +264,7 @@ def measure(name,seed=0,seconds=8.,engine=Engine):
 
 def summary(rows):
     print(f"{'scenario':10s} {'tracked':>8s} {'losses':>6s} {'recovery s':>11s} {'err p50/p95':>12s}"
-          f" {'stale':>5s} {'leak':>5s} {'detect':>7s} {'ms p50/p95':>11s}  reasons")
+          f" {'stale':>5s} {'leak':>5s} {'flicker':>7s} {'detect':>7s} {'ms p50/p95':>11s}  reasons")
     for name in dict.fromkeys(r["name"] for r in rows):
         group = [r for r in rows if r["name"]==name]
         add = lambda key: sum(r[key] for r in group)
@@ -265,7 +273,7 @@ def summary(rows):
         why = sum((Counter(r["reasons"]) for r in group),Counter())
         print(f"{name:10s} {add('tracked')/max(1,add('visible')):8.1%} {add('losses'):6d} "
               f"{(f'{np.median(times):.2f}/{max(times):.1f}' if times else '-'):>11s} {pair('error_px'):>12s} "
-              f"{add('stale'):5d} {max(r['leak_px'] for r in group):5d} {add('detections')/add('frames'):7.1%} "
+              f"{add('stale'):5d} {max(r['leak_px'] for r in group):5d} {np.mean([r['flicker'] for r in group]):7.2%} {add('detections')/add('frames'):7.1%} "
               f"{pair('ms'):>11s}  {dict(why.most_common(4))}")
 
 

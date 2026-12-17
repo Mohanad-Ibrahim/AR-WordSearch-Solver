@@ -28,8 +28,10 @@ def dashboard(image,e,fps,mirror=False,paused=False):
     if e.grid:
         text(panel,f"{e.grid.rows} x {e.grid.cols}    GRID {e.index+1} OF {len(e.grids)}",x,127,MUTED,.45)
     cv.line(panel,(x,145),(w+262,145),(78,59,45))
-    ready = e.overlay is not None and not e.solution.ambiguous
-    matches = e.solution.matches if ready else {}
+    # The list stays while the page is hidden. Nothing is drawn on the image then.
+    solution = e.solution if e.overlay is not None else e.puzzle and e.puzzle.solution
+    ready = bool(solution) and not solution.ambiguous
+    matches = solution.matches if ready else {}
     count = sum(bool(m) and not m[0].uncertain for m in matches.values())
     text(panel,f"FOUND   {count} / {len(e.words)}" if ready else "TARGETS",x,174,WHITE,.52,1)
     for i,(word,color) in enumerate(palette(e.words).items()):

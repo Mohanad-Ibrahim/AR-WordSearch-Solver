@@ -8,6 +8,7 @@ from ar_wordsearch.geometry import rectangle
 from ar_wordsearch.preprocessing import gray
 from ar_wordsearch.reader import matrix
 from ar_wordsearch.tracker import Tracker
+from ar_wordsearch.view import dashboard
 from ar_wordsearch.detector import detect,lattice
 from experiments.motion import caption,clutter,measure
 from experiments.synthetic import WORDS,board,pose
@@ -56,6 +57,32 @@ class Jumps(unittest.TestCase):
                 self.assertIsNotNone(q,t.reason)
                 self.assertLess(np.linalg.norm(q-pose(offset=step),axis=1).max(),2)
 
+    def test_jump_with_scale_and_rotation(self):
+        # The whole-page search alone picked a wrong letter here, two cells away.
+        for seed in (88,401,7):
+            start = gray(paper(pose(side=500),seed=seed))
+            for change in (dict(side=470),dict(side=530),dict(side=500,angle=4),
+                           dict(side=475,angle=-3),dict(side=475,offset=[45,20])):
+                with self.subTest(seed=seed,**change):
+                    t = Tracker(start,pose(side=500))
+                    q = t.step(gray(paper(pose(**change),seed=seed)))
+                    self.assertIsNotNone(q,t.reason)
+                    self.assertLess(np.linalg.norm(q-pose(**change),axis=1).max(),4)
+
+    def test_hand_arriving_during_movement(self):
+        # One large flat shape appears at once and must not drag the pose along.
+        for step in ([0,0],[12,-8],[46,0]):
+            for side,tone in ((-1,(60,60,60)),(1,(110,150,200))):
+                with self.subTest(step=step,side=side):
+                    t = Tracker(gray(paper(pose())),pose())
+                    q = pose(offset=step,side=470)
+                    frame = paper(q)
+                    centre = q.mean(0)+np.float32([side*110,60])
+                    cv.ellipse(frame,tuple(map(int,centre)),(105,150),20,0,360,tone,-1)
+                    found = t.step(gray(frame))
+                    self.assertIsNotNone(found,t.reason)
+                    self.assertLess(np.linalg.norm(found-q,axis=1).max(),4)
+
     def test_rejection_is_explained(self):
         t = Tracker(gray(paper(pose())),pose())
         self.assertIsNone(t.step(gray(BLANK)))
@@ -96,6 +123,29 @@ class Outline(unittest.TestCase):
         for r,c in np.ndindex(10,10):
             cv.circle(dots,(80*c+40,80*r+40),18,0,-1)
         self.assertIsNone(lattice(cv.resize(dots,(512,512),interpolation=cv.INTER_AREA)))
+
+
+class Display(unittest.TestCase):
+    def test_outline_is_attached_to_the_paper(self):
+        e,_ = solved()
+        q = pose(offset=[40,-20])
+        frame = paper(q)
+        changed = np.any(e.process(frame)!=frame,axis=2)
+        centre = q.mean(0)
+        for a,b in zip(q,np.roll(q,-1,axis=0)):
+            for t in (.2,.5,.8):
+                x,y = np.int32((a+t*(b-a))*.995+centre*.005)
+                self.assertTrue(changed[y-3:y+4,x-3:x+4].any(),(x,y))
+
+    def test_word_list_survives_a_hidden_page(self):
+        e,frame = solved()
+        shown = dashboard(frame,e,20)
+        out = e.process(BLANK)
+        self.assertIsNone(e.overlay)
+        np.testing.assert_array_equal(out,BLANK)
+        hidden = dashboard(frame,e,20)
+        # Below the state lines the panel keeps the found and missing words.
+        np.testing.assert_array_equal(hidden[180:,-280:],shown[180:,-280:])
 
 
 class Persistence(unittest.TestCase):

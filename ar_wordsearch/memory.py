@@ -89,7 +89,8 @@ def by_features(g, puzzle):
         return
     src = np.float32([points[m.queryIdx].pt for m in pairs])
     dst = np.float32([scene[m.trainIdx].pt for m in pairs])
-    H,good = cv.findHomography(src,dst,cv.RANSAC,4.,maxIters=3000,confidence=.995)
+    # PROSAC is RANSAC that samples the best matches first. The pairs are sorted above.
+    H,good = cv.findHomography(src,dst,cv.USAC_PROSAC,4.,maxIters=3000,confidence=.995)
     if H is None or good.sum()<14:
         return
     h,w = puzzle.keyframe.shape
