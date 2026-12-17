@@ -7,13 +7,17 @@ REACH = 56
 DISTANCE = np.float32(np.hypot(*np.mgrid[-REACH:REACH+1,-REACH:REACH+1])/REACH)
 
 
-def points_in(g,q,blocked=None):
-    mask = np.zeros_like(g)
-    cv.fillConvexPoly(mask,np.int32(q),255)
-    if blocked is not None:
-        mask[blocked>0] = 0
-    pts = cv.goodFeaturesToTrack(g,180,.018,max(5,np.sqrt(cv.contourArea(q))/16),mask=mask)
-    return pts.reshape(-1,2) if pts is not None else np.empty((0,2),np.float32)
+def points_in(g,q,limit=180):
+    """Corners inside a quadrilateral. Only its bounding box is searched."""
+    x,y,w,h = cv.boundingRect(np.float32(q))
+    x1,y1,x2,y2 = max(0,x),max(0,y),min(g.shape[1],x+w+1),min(g.shape[0],y+h+1)
+    if x2-x1<8 or y2-y1<8:
+        return np.empty((0,2),np.float32)
+    part = g[y1:y2,x1:x2]
+    mask = np.zeros_like(part)
+    cv.fillConvexPoly(mask,np.int32(q)-np.int32([x1,y1]),255)
+    pts = cv.goodFeaturesToTrack(part,limit,.018,max(5,np.sqrt(cv.contourArea(np.float32(q)))/16),mask=mask)
+    return pts.reshape(-1,2)+np.float32([x1,y1]) if pts is not None else np.empty((0,2),np.float32)
 
 
 def shrink(g):
@@ -28,7 +32,7 @@ def shrink(g):
 
 
 def coarse_shifts(before,after,q):
-    """Likely whole-page displacements between two reduced frames, best first.
+    """Likely whole-page displacements between two reduced frames and the best score.
 
     Letters repeat with the cell pitch, so a small flow window fits the neighbouring
     letter once the page jumps by half a cell. The arrangement of all letters together
@@ -41,17 +45,18 @@ def coarse_shifts(before,after,q):
     x2,y2 = np.clip(np.ceil(q.max(0)/COARSE).astype(int),0,size)
     patch = before[y1:y2,x1:x2]
     if min(patch.shape)<16 or patch.std()<1:
-        return [still]
+        return [still],0.
     room = cv.copyMakeBorder(after,REACH,REACH,REACH,REACH,cv.BORDER_REPLICATE)
     window = room[y1:y2+2*REACH,x1:x2+2*REACH]
     # Among similar peaks prefer the shorter movement.
     score = cv.matchTemplate(window,patch,cv.TM_CCOEFF_NORMED)-.2*DISTANCE
-    shifts = []
+    shifts,top = [],None
     for _ in range(3):
-        peak = cv.minMaxLoc(score)[3]
+        _,value,_,peak = cv.minMaxLoc(score)
+        top = value if top is None else top
         shifts.append(np.float32((np.array(peak)-REACH)*COARSE))
         cv.circle(score,peak,5,-1.,-1)
-    return shifts[:1]+[still]+shifts[1:]
+    return shifts[:1]+[still]+shifts[1:],float(top)
 
 
 def visible_area(q,shape):
@@ -59,56 +64,93 @@ def visible_area(q,shape):
     return cv.intersectConvexConvex(np.float32(q),np.float32([[0,0],[w,0],[w,h],[0,h]]))[0]
 
 
-def register(reference,current,reach=10):
-    """Homography from a stored rectified page to a roughly aligned view of it."""
-    old = points_in(reference,rectangle(*reference.shape[::-1]))
+LK = dict(winSize=(21,21),criteria=(cv.TERM_CRITERIA_COUNT | cv.TERM_CRITERIA_EPS,14,.03))
+
+
+def register(reference,current,old=None,reach=10):
+    """Homography from a stored rectified page to a roughly aligned view of it.
+
+    The reach of 10 pixels stays below half a cell of 24, so it cannot change the letter.
+    """
+    if old is None:
+        old = points_in(reference,rectangle(*reference.shape[::-1]))
     if len(old)<16:
         return
-    kwargs = dict(winSize=(21,21),maxLevel=2)
-    new,ok,_ = cv.calcOpticalFlowPyrLK(reference,current,old,None,**kwargs)
-    back,valid,_ = cv.calcOpticalFlowPyrLK(current,reference,new,None,**kwargs)
-    new = new.reshape(-1,2)
+    new,ok,_ = cv.calcOpticalFlowPyrLK(reference,current,old,None,maxLevel=2,**LK)
+    back,valid,_ = cv.calcOpticalFlowPyrLK(current,reference,new,None,maxLevel=2,**LK)
     keep = (ok.ravel() & valid.ravel()).astype(bool)
-    keep &= np.linalg.norm(old-back.reshape(-1,2),axis=1)<1
+    keep &= np.linalg.norm(old-back,axis=1)<1
     keep &= np.linalg.norm(old-new,axis=1)<reach
     if keep.sum()<12:
         return
     H,good = cv.findHomography(old[keep],new[keep],cv.RANSAC,1.5)
-    if H is not None and good.sum()>=12 and good.mean()>=.5:
-        return H
+    if H is None or good.sum()<12 or good.mean()<.5:
+        return
+    # Few points in one corner would bend the rest of the page.
+    if cv.contourArea(cv.convexHull(old[keep][good.ravel()>0]))<.25*reference.size:
+        return
+    return H
 
 
 class Tracker:
-    """Track points between frames but always fit to the original coordinate system."""
-    def __init__(self,g,q):
-        self.prev = g
-        self.small = shrink(g)
-        self.base = self.last = np.float32(q).copy()
-        self.points = points_in(g,q)
-        self.anchors = self.points.copy()
-        self.ratio = self.error = 0.
-        self.H = np.eye(3)
+    """Fit the current frame to fixed page coordinates.
+
+    While a puzzle is being read, the page is the first frame. Once it is known, the
+    points come from the stored page, so they never age and never need a new search.
+    """
+    def __init__(self,g,q,pattern=None,size=None):
+        self.ratio = self.error = self.score = 0.
         self.reason = ""
-        self.rejected = np.empty((0,2))
+        self.shifts = []
+        self.rejected = np.empty((0,2),np.float32)
+        self.pattern = pattern
+        self.base = np.float32(q).copy() if pattern is None else rectangle(*size)
+        self.prev,self.small = g,shrink(g)
+        self.place(q)
+        if pattern is None:
+            self.anchors = self.points = points_in(g,q)
+
+    def place(self,q,blocked=None):
+        """Set the pose and lay the stored points out again, except under an object."""
+        self.last = np.float32(q).copy()
+        self.H = cv.getPerspectiveTransform(self.base,self.last)
+        if self.pattern is None:
+            return
+        pts = transform(self.pattern,self.H)
+        h,w = self.prev.shape
+        keep = ((pts>4) & (pts<[w-5,h-5])).all(1)
+        if blocked is not None:
+            x,y = np.int32(self.pattern).T
+            free = keep & (blocked[y,x]==0)
+            keep = free if free.sum()>=30 else keep
+        self.anchors,self.points = self.pattern[keep],pts[keep]
+
+    def advance(self,g,q,blocked=None):
+        """Accept a pose found by other means."""
+        self.prev,self.small = g,shrink(g)
+        self.place(q,blocked)
 
     def fail(self,reason):
         self.reason = reason
 
     def step(self,g):
         """Return the new corners, or None with the cause in self.reason."""
-        self.reason = ""
+        self.reason,self.shifts = "",[]
         if self.prev.shape != g.shape:
             return self.fail("frame size changed")
         if len(self.points)<12:
             return self.fail(f"only {len(self.points)} points")
         small = shrink(g)
-        best = None
-        for shift in coarse_shifts(self.small,small,self.last):
-            trial = self.flow(g,shift)
-            if best is None or trial[3].sum()>best[3].sum():
-                best = trial
-            if best[3].sum()>=.5*len(self.points):
-                break
+        self.shifts,self.score = coarse_shifts(self.small,small,self.last)
+        best = self.flow(g,self.shifts[0])
+        if best[3].sum()<.5*len(self.points):
+            # Compare the other starts on a sample, then run only the best one in full.
+            pick = np.linspace(0,len(self.points)-1,min(40,len(self.points))).astype(int)
+            trials = [(self.flow(g,s,pick)[3].sum()/len(pick),i) for i,s in enumerate(self.shifts[1:],1)]
+            share,i = max(trials,default=(0,0))
+            if share>best[3].sum()/len(self.points):
+                other = self.flow(g,self.shifts[i])
+                best = other if other[3].sum()>best[3].sum() else best
         nxt,keep,H,good = best
         if keep.sum() < 12:
             return self.fail(f"{keep.sum()} of {len(keep)} points survived the round trip")
@@ -138,61 +180,17 @@ class Tracker:
         self.anchors,self.points,self.prev,self.small,self.last,self.H = src,dst,g,small,q,H
         return q
 
-    def flow(self,g,shift):
+    def flow(self,g,shift,pick=slice(None)):
         """LK from a shifted start, the round-trip check, then one plane for all points."""
-        params = dict(winSize=(21,21),maxLevel=3,flags=cv.OPTFLOW_USE_INITIAL_FLOW,
-                      criteria=(cv.TERM_CRITERIA_COUNT | cv.TERM_CRITERIA_EPS,20,.02))
-        nxt,ok,_ = cv.calcOpticalFlowPyrLK(self.prev,g,self.points,self.points+shift,**params)
+        anchors,points = self.anchors[pick],self.points[pick]
+        params = dict(maxLevel=3,flags=cv.OPTFLOW_USE_INITIAL_FLOW,**LK)
+        nxt,ok,_ = cv.calcOpticalFlowPyrLK(self.prev,g,points,points+shift,**params)
         back,valid,_ = cv.calcOpticalFlowPyrLK(g,self.prev,nxt,nxt-shift,**params)
         nxt = nxt.reshape(-1,2)
-        fb = np.linalg.norm(self.points-back.reshape(-1,2),axis=1)
+        fb = np.linalg.norm(points-back.reshape(-1,2),axis=1)
         keep = (ok.ravel() & valid.ravel()).astype(bool) & (fb < 1.4)
         H,inliers = None,None
         if keep.sum() >= 12:
-            H, inliers = cv.findHomography(self.anchors[keep],nxt[keep],cv.RANSAC,2.7)
+            H, inliers = cv.findHomography(anchors[keep],nxt[keep],cv.RANSAC,2.7)
         good = np.zeros(keep.sum(),bool) if H is None else inliers.ravel().astype(bool)
         return nxt,keep,H,good
-
-    def reanchor(self, reference, current, q):
-        """Correct accumulated LK drift in the already rectified, small view."""
-        rect = rectangle(*reference.shape[::-1])
-        old = points_in(reference,rect)
-        if len(old)<16:
-            return
-        kwargs = dict(winSize=(13,13),maxLevel=1)
-        new,ok,_ = cv.calcOpticalFlowPyrLK(reference,current,old,None,**kwargs)
-        back,valid,_ = cv.calcOpticalFlowPyrLK(current,reference,new,None,**kwargs)
-        new = new.reshape(-1,2)
-        keep = (ok.ravel() & valid.ravel()).astype(bool)
-        keep &= np.linalg.norm(old-back.reshape(-1,2),axis=1)<.7
-        keep &= np.linalg.norm(old-new,axis=1)<4
-        if keep.sum()<len(old)*.60:
-            return
-        old,new = old[keep],new[keep]
-        correction,mask = cv.findHomography(old,new,cv.RANSAC,1.3)
-        if correction is None or mask.mean()<.78:
-            return
-        good = mask.ravel().astype(bool)
-        if cv.contourArea(cv.convexHull(old[good]))<.38*reference.size:
-            return
-        target = transform(rect,correction)
-        if np.max(np.linalg.norm(target-rect,axis=1))>4:
-            return
-        camera = cv.getPerspectiveTransform(rect,q)
-        self.last = transform(target,camera)
-        self.points = transform(new[good],camera)
-        self.anchors = transform(old[good],cv.getPerspectiveTransform(rect,self.base))
-        self.H = cv.getPerspectiveTransform(self.base,self.last)
-        return self.last
-
-    def replenish(self,blocked=None):
-        """Refill thinned regions. The blocked image mask keeps points off a hand."""
-        if len(self.points)>=90:
-            return
-        new = points_in(self.prev,self.last,blocked)
-        if len(new):
-            distances = np.linalg.norm(new[:,None]-self.points,axis=2)
-            fresh = new[distances.min(1)>6][:180-len(self.points)]
-            if len(fresh):
-                self.points = np.vstack((self.points,fresh))
-                self.anchors = np.vstack((self.anchors,transform(fresh,np.linalg.inv(self.H))))

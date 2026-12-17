@@ -56,13 +56,32 @@ Exact paths take priority. For a tentative path require length ≥4, at most one
 
 RANSAC repeatedly fits four-point homographies and counts correspondences within 2.7 pixels. Require 12 inliers, at least 64% of round-trip survivors, broad convex hull coverage, RMS ≤1.8 px and plausible area, corners and displacement. For four residual lengths 1,1,1,3 RMS is √3. This statistic is internal. The benchmark separately compares all four corners to the synthetic generator's geometry.
 
-`reanchor` compensates for slow drift with another small LK alignment between the fixed clear rectification and today's rectification every 12 updates or as quality declines. It rejects inconsistent residuals and maps corrected features back to camera coordinates. `replenish` adds separated points in clear scenes. Small movements give the new pose weight 0.48. Larger motions get 0.93 to reduce lag.
+Once a puzzle is solved, its points live on the stored rectified page, so they never age and never need a new corner search. Every new pose is corrected by `Puzzle.refine`: a small LK registration of the stored page to the current view, limited to 10 of 24 pixels, so it cannot move to the next letter. Smoothing gives the new pose weight min(1, 0.3+0.35·motion in pixels). A still page is steadied, a moving page is followed without lag. The measured pose is kept apart from the smoothed one that is drawn.
 
 ## 6. Occlusion and projection
 
-`Reference.compare` uses 24 pixels per cell. Divide grayscale by a local dilation, blur, center each inner 18×18 patch and normalize its vector. A dot product below 0.72 suggests changed cell structure. Absolute intensity changes above 90 or sufficiently increased saturation also form a mask. Opening removes isolated pixels and closing joins fragments. Strong regions block entire cells. Dilation adds safety at boundaries. If more than 43% of cells fall below 0.76 or median correlation falls below 0.75, drop the puzzle. A 25% cover can leave enough intact letters for tracking. Similar replacements, hard shadows and gray pens on dark ink are difficult. The initial reference never absorbs occluded frames.
+`Reference.view` compares the current rectified page with the stored one at 24 pixels per cell and answers three separate questions, because each needs different evidence.
+
+* **Is the view merely poor?** The paper brightness is estimated by a 19×19 morphological closing (Lab 3) and divided out, so a shadow edge disappears instead of looking like ink. Blur is explained, not counted against the page: the reference is blurred with σ 0.8, 1.3 and 2, or smeared along the measured motion, and the best fit is kept. One common shift of the whole page, at most 3 pixels, absorbs a small pose error (`settle`).
+* **Is something lying on the page?** Colour without brightness, after cancelling the white balance, changes under skin (0.08–0.19) and hardly under a shadow (≤0.02). New dark ink on paper marks a pen. A cell whose structure fails while most cells fit is covered too. Single letters may move up to 2 pixels for bent paper (`wander`), only for this decision.
+* **Which puzzle is it?** Each cell's normalized pattern minus the average letter of its own page. Bold capitals all look like a dark blob, so plain correlation between different letters reaches 0.9. What is left after removing the average letter is specific to the letter. Both sides lose their own average, so an unrelated page scores about 0 whether sharp or blurred. Covered cells do not vote.
+
+The verdict is *same* when the mean agreement reaches 0.40, or 0.58 when a blurred reference was needed. It is *different* only when at least 40% of the cells show clear letters and the agreement stays below 0.15. Everything else is *unclear*. A covered cell is hidden at once when the evidence is strong, otherwise after two looks, and shown again after at most two clear looks. That prevents flicker without hiding real objects late.
 
 `overlay.layer` draws rounded strokes of width about 0.64 pitch with alpha 129/255. Overlap uses source-over composition. Store premultiplied color P=αC and α together. For a second stroke, Pnew=α₂C₂+(1−α₂)Pold. `project` zeroes covered pixels in a copy, warps all four channels through the inverse grid homography into the camera bounding box and adds P+(1−α)·frame. Red 240 over gray 100 at half opacity gives red 170. Premultiplication avoids dark fringes during interpolation. The legend uses the same palette as the line layer.
+
+## Stabilization revision, 18 December 2026
+
+**Problem.** The physical test of 17 December showed that a pose error of only 3–5 pixels made the old check hide letters or declare "content changed", one blurred sighting was taken for a new puzzle and read again, the stored page was captured while the phone moved, and losses caused spikes of up to 274 ms.
+
+| Step | Code | Why this method |
+|---|---|---|
+| Identity apart from occlusion | `occlusion.Reference.view` | See section 6. A wrong page or a slip by one cell scores ≤0.10 on genuine pixels, the right page ≥0.47 even blurred or 7 px off. |
+| Evidence over frames | `Engine.judge`, `unfamiliar`, `recognise` | One unclear frame keeps the overlay only if the flow is sound and the page moved less than half a cell since the last confirmed pose, at most four frames. A new puzzle needs one clear contradiction where the old page was and two more in LOCK. A sharp page that shares letters with the old one by chance gives only weak evidence: eight sightings, then sixteen more in LOCK. |
+| Rescue before search | `Engine.rescue` | When flow fails, the stored page is registered at the coarse-search positions first. That costs a few milliseconds instead of a full detection. |
+| Better reference | `detector.snap`, `Engine.improve` | Straight lines fitted (Huber) to the darkest pixels across each printed side give the corners. A clearly sharper view (+10%) or one where the stored corners are 5% of a cell off replaces the stored page, but only if it agrees with the old one. Corners come from the printed frame, not from the old reference, so errors cannot add up. When the view is sharper, its letters are read once more and kept if the template scores are higher. |
+| Identical frames | `Engine.seen_before`, `app.run` | A sample of every 36th row is compared first. A repeat returns the last result and the panel is not drawn again. |
+| Loss records | `live.LossRecorder` | One JPEG strip (three tracked images, the failed one and the recovered one) and one JSON line with the reason and the evidence. At most 40 strips per session, about 100 kB each (4 MB). `--no-loss-images` keeps only the text. |
 
 ## Tracking revision
 
@@ -74,7 +93,7 @@ RANSAC repeatedly fits four-point homographies and counts correspondences within
 | Coarse jump | `tracker.shrink`, `coarse_shifts` | `matchTemplate` (Lab 6) on a quarter-size frame. One letter repeats, the arrangement of all letters does not. A difference of two Gaussians removes thin strokes, which stop matching after a small zoom, and large blobs such as a hand. |
 | Alternatives | `Tracker.step` | Zoom and rotation weaken the peak. Three peaks and "no movement" are tried until half of the points agree. |
 | Fine motion | `Tracker.flow` | Pyramidal LK starts from the coarse jump, so only a small remainder is left. Round trip under 1.4 px, then RANSAC for one plane. |
-| Verification | `Reference.compare` | Subtract the average letter from each cell. What is left is specific to the letter, so a slip by one cell or another puzzle scores near zero. Expected motion blur is applied to the reference first. |
+| Verification | `Reference.view` | Subtract the average letter from each cell. What is left is specific to the letter, so a slip by one cell or another puzzle scores near zero. Expected motion blur is applied to the reference first. |
 | Recovery | `memory.by_outline`, `by_features` | Four corners give the pose directly. ORB (Lab 6) works if a corner is hidden. `USAC_PROSAC` is RANSAC that samples the best matches first. It took 8 ms instead of 75 ms and found the page as often. |
 
 **Detection under the caption.** White DroidCam text cuts notches into the printed frame, so its contour is no longer a quadrilateral. `convexHull` closes the notches. The size-variation limit that rejects printed dots dropped from .025 to .015 because capitals of similar size were rejected too.

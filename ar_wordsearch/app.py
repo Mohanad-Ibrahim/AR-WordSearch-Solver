@@ -47,8 +47,10 @@ def run(args):
         if args.live and not args.source.isdecimal():
             raise ValueError("--live requires a camera index")
         source = stack.enter_context(VideoSource(args.source,args.backend,args.width,args.height,args.fps))
-        live = LiveSession(Path("results/live_camera"),args.words,source,args.source) if args.live else None
+        live = LiveSession(Path("results/live_camera"),args.words,source,args.source,
+                           args.loss_images) if args.live else None
         if live:
+            stack.callback(live.finish)
             args.metrics = live.path/"frames.jsonl"
         if args.metrics:
             args.metrics.parent.mkdir(exist_ok=True,parents=True)
@@ -58,6 +60,7 @@ def run(args):
         if args.output:
             args.output.mkdir(parents=True,exist_ok=True)
         last = perf_counter()
+        shown = None
         for name,frame in source:
             refresh = True
             while True:
@@ -73,7 +76,11 @@ def run(args):
                     history.append(elapsed)
                 last = perf_counter()
                 fps = len(history)/max(.0001,sum(history))
-                display = dashboard(out,e,fps,args.mirror,paused)
+                # The same camera image again gives the same picture. Only the keys are read.
+                fresh = not (processed and e.repeated and e.state=="TRACK" and shown is out)
+                if fresh:
+                    display = dashboard(out,e,fps,args.mirror,paused)
+                    shown = out
                 if args.output and processed:
                     base = args.output/name
                     if source.still:
@@ -106,8 +113,9 @@ def run(args):
                         cv.moveWindow(WINDOW,0,20)
                     else:
                         cv.resizeWindow(WINDOW,display.shape[1],display.shape[0])
-                cv.imshow(WINDOW,display)
-                if debug:
+                if fresh:
+                    cv.imshow(WINDOW,display)
+                if debug and fresh:
                     if live and (e.frames==1 or e.frames%5==0):
                         if e.frames==1:
                             cv.namedWindow("Diagnostics",cv.WINDOW_NORMAL)
@@ -164,6 +172,8 @@ def main():
     parser.add_argument("--height",type=int,default=720)
     parser.add_argument("--fps",type=int,default=30)
     parser.add_argument("--live",action="store_true",help="Save live telemetry and snapshots locally")
+    parser.add_argument("--no-loss-images",dest="loss_images",action="store_false",
+                        help="With --live, log why tracking was lost without saving images")
     parser.add_argument("--filter",choices=["none","gaussian","median","bilateral"],default="gaussian")
     parser.add_argument("--threshold",choices=["normalized","otsu","mean","adaptive"],default="normalized")
     parser.add_argument("--output",type=Path)

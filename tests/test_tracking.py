@@ -216,6 +216,21 @@ class Sequences(unittest.TestCase):
                 self.assertGreater(row["tracked"]/row["visible"],.95,row)
                 self.assertEqual(row["stale"],0,row)
 
+    def test_page_leaving_quickly(self):
+        # The page is a smear while it leaves. Nothing may be drawn at a guessed pose.
+        for seed in range(3):
+            with self.subTest(seed=seed):
+                self.assertEqual(measure("leave",seed=seed)["stale"],0)
+
+    def test_replacement_sharing_many_letters(self):
+        # The planted words of the 8 x 8 pages lie in the same rows. A third of the
+        # cells agree, so the new page is neither clearly the same nor clearly another.
+        # Weak evidence needs several sightings, so this takes longer than a clear change.
+        row = measure("replace",seed=2)
+        self.assertFalse(row["open_gap"],row)
+        self.assertLessEqual(max(row["recovery_s"]),1.,row)
+        self.assertEqual(row["stale"],0,row)
+
 
 if __name__=="__main__":
     unittest.main()

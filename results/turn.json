@@ -2,6 +2,6 @@
   "frames": 190,
   "detections": 1,
   "tracked": 186,
-  "mean_error_px": 0.4022188619259865,
-  "max_frame_mean_px": 0.7205489873886108
+  "mean_error_px": 1.9792118444237659,
+  "max_frame_mean_px": 2.026444435119629
 }

@@ -81,6 +81,30 @@ Movement scenarios use one or two full detections each. No stale overlay was dra
 
 **Known failures.** The green outline may cross a pen or finger on the frame line for a few frames (6 of 119, at most 88 pixels). Highlights did not leak. Six genuine captures are still not detected from a single frame. Physical tracking has **not** been measured for this version.
 
+## Stabilization revision of 18 December 2026
+
+62 tests pass (`python -m unittest discover -v`). New: [test_evidence.py](../tests/test_evidence.py) (blur, a hand and one sighting of another page never cause a new reading; a 7 px offset is corrected and the neighbouring letter rejected; shadows and blur hide nothing; a better reference replaces a blurred first one without drift; repeated frames), loss records and the repeated-frame panel in [test_live.py](../tests/test_live.py), a page leaving quickly and a replacement that shares many letters in [test_tracking.py](../tests/test_tracking.py). Every new test was seen failing first.
+
+**Synthetic movement**, same cached frames, before → after. All movement scenarios stay at 100%. Page leaves 95.2% → 95.2%, replaced 93.4% → 91.2%, stale frames 0 → 0, highlight leaks 0 → 0. Median engine time 14–17 → 18 ms, p95 23–28 → 20–24 ms. Replacement is slower (0.53 → 0.60 s median, 0.9 s for a page that shares a third of its letters with the old one), because one sighting no longer counts. The green outline crossed a pen on the frame line by up to 144 pixels (before 87). A dark pen on the black frame line cannot be separated from it.
+
+Measured corner error rose from 0.5 to about 2 px. The cause is a convention, not drift: corners now lie on the centre of the printed frame line instead of its outer edge. The synthetic line is 9% of a cell wide. On the printed pages the two conventions differ by at most 0.6 px at print resolution.
+
+**Identity and occlusion on genuine pixels** (10 hand-labelled captures). Same page: agreement ≥0.54 with a 4 px offset, ≥0.63 blurred, ≥0.47 with motion blur. Another puzzle ≤0.09, a slip by one cell ≤0.10, blurred slip ≤0.32. A finger stays 100% hidden. Wrongly hidden clear area: hard shadow 13.1% → 0%, with a pose error of 4–5 px 97–100% → 2–4%. Dim light with a hard shadow still hides 19%. Weak "another puzzle" evidence occurred in 0 of 90 genuine same-page views.
+
+**Real camera path** (`python -m experiments.replay results/live_camera/<session>`). The poses logged on 17 December move the saved capture, caption removed, with three amounts of exposure blur. Before → after:
+
+| Blur | Tracked | Losses | Wrongly hidden | Flicker | Detections | Error p95 | Engine ms p50 / p95 / max |
+|---|---|---|---|---|---|---|---|
+| none | 100% → 100% | 0 → 0 | 1.1% → 0.1% | 0.38% → 0.07% | 12 → 12 | 5.8 → 6.5 px | 14.6/34.7/398 → 17.8/24.8/82 |
+| 0.3 frame | 98.4% → 98.6% | 21 → 18 | 1.7% → 0.2% | 0.79% → 0.16% | 63 → 51 | 8.4 → 8.2 px | 15.5/57.4/116 → 18.5/36.4/109 |
+| 0.6 frame | 90.9% → 93.5% | 50 → 48 | 2.9% → 0.2% | 1.54% → 0.18% | 214 → 158 | 8.8 → 6.8 px | 15.2/57.1/113 → 19.8/44.6/89 |
+
+No wrong pose was shown in either version. The puzzle was read once. With an added finger, pen or shadow (0.3 frame blur, 50 s) tracking was 99.7–99.8% in both, but the shadow hid 18% of clear letters before and 0.1% after, and the p95 error fell from 10.2 to 3.9 px. The truth here is the old version's logged pose, which was itself up to 4.5 px off.
+
+**Speed.** [timing.json](../results/timing.json): median 31.3 ms per frame including decoding and the panel (before 27.1), p99 55 ms (before 67). The first ORB call started OpenCL (200 ms) at the moment a puzzle was stored. It now starts with the engine.
+
+**Not measured.** Physical tracking of this version.
+
 ## Genuine snapshots
 
 Use only captures of the same puzzle in a scoring folder. Press S approximately ten times across distances, rotations, lighting and tilt. Keep an accompanying note of conditions and any wrong selection. For Atlas use

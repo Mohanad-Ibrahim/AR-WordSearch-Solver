@@ -1,33 +1,33 @@
 {
   "finger": {
     "state": "TRACK",
-    "covered": 3036,
+    "covered": 3094,
     "leaks": 0,
-    "visible_fraction": 0.8538021297555941
+    "visible_fraction": 0.8532199768134391
   },
   "hand": {
     "state": "TRACK",
-    "covered": 13830,
+    "covered": 14010,
     "leaks": 0,
-    "visible_fraction": 0.5639630341980579
+    "visible_fraction": 0.5615921438476051
   },
   "pen": {
     "state": "TRACK",
-    "covered": 1910,
+    "covered": 1921,
     "leaks": 0,
-    "visible_fraction": 0.8323403856077309
+    "visible_fraction": 0.813007206019413
   },
   "shadow": {
     "state": "TRACK",
     "covered": 0,
     "leaks": 0,
-    "visible_fraction": 0.844537223811981
+    "visible_fraction": 0.9999545361551226
   },
   "light": {
     "state": "TRACK",
     "covered": 0,
     "leaks": 0,
-    "visible_fraction": 1.0124783037012712
+    "visible_fraction": 0.9994771657839103
   },
   "replace": [
     [

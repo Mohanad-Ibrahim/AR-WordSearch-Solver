@@ -46,6 +46,47 @@ def refine(g, q, scale):
     return out if np.max(np.abs(q-out)) <= radius else q
 
 
+def snap(g, q, cell):
+    """Corners from straight lines fitted to the printed frame, or None.
+
+    Each side is sampled across its width. The darkest point of every sample votes for a
+    line, so a caption letter or a finger tip only removes a few votes.
+    """
+    q = np.float32(q)
+    centre = q.mean(0)
+    reach = max(3.,.16*cell)
+    offsets = np.arange(-reach,reach+.01,.5,np.float32)
+    lines = []
+    for a,b in zip(q,np.roll(q,-1,axis=0)):
+        along = (b-a)/max(1e-6,np.linalg.norm(b-a))
+        normal = np.float32([-along[1],along[0]])
+        base = a+np.linspace(.05,.95,64,dtype=np.float32)[:,None]*(b-a)
+        p = base[:,None]+offsets[None,:,None]*normal
+        profile = cv.remap(g,p[...,0],p[...,1],cv.INTER_LINEAR,borderMode=cv.BORDER_REPLICATE)
+        profile = cv.GaussianBlur(profile,(5,1),0).astype(np.float32)
+        low = profile.argmin(1)
+        dark = np.median(profile,axis=1)-profile.min(1)>25
+        votes = dark & (low>0) & (low<len(offsets)-1)
+        if votes.sum()<32:
+            return
+        points = base[votes]+offsets[low[votes],None]*normal
+        for _ in range(3):
+            vx,vy,x0,y0 = cv.fitLine(points,cv.DIST_HUBER,0,.01,.01).ravel()
+            gap = np.abs((points-[x0,y0])@[-vy,vx])
+            if (gap<1.5).sum()<32:
+                return
+            points = points[gap<max(1.5,2*np.median(gap))]
+        lines.append((np.array([vx,vy]),np.array([x0,y0])))
+    corners = []
+    for (d1,p1),(d2,p2) in zip(np.roll(np.array(lines),1,axis=0),lines):
+        t = np.linalg.solve(np.column_stack((d1,-d2)),p2-p1)
+        corners.append(p1+t[0]*d1)
+    corners = np.float32(corners)
+    if np.linalg.norm(corners-q,axis=1).max()>.3*cell or not cv.isContourConvex(corners):
+        return
+    return corners
+
+
 def detect(frame, cfg=Config(), debug=None) -> list[Grid]:
     g = gray(frame)
     scale = min(1.,cfg.detection_width/max(g.shape))
