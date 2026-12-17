@@ -14,7 +14,7 @@ from ar_wordsearch.detector import detect
 from ar_wordsearch.source import VideoSource,load_words
 from ar_wordsearch.reader import matrix
 from ar_wordsearch.words import search
-from experiments.truth import cases
+from experiments.truth import archived,cases,present,puzzles
 from experiments.synthetic import pose,scene,board,WORDS,occlude
 from experiments.evaluate import blur
 
@@ -37,8 +37,8 @@ class Integration(unittest.TestCase):
                     key = next(Path("assets/examples").glob(name+"_solution.*"))
                     target = cv.imread(str(key))[:len(f)]
                 else:
-                    file = Path("assets/word_lists/challenge")/(name+".txt")
-                    self.assertEqual([w for w,m in search(sol.cells,load_words(file)).items() if not m],absent)
+                    challenge = archived("Word_Search_Word_Lists_v2.zip",f"challenge/{name}.txt")
+                    self.assertEqual([w for w,m in search(sol.cells,challenge).items() if not m],absent)
                 for w,paths in sol.matches.items():
                     for m in paths:
                         self.assertFalse(m.uncertain)
@@ -51,6 +51,29 @@ class Integration(unittest.TestCase):
                             self.assertTrue(changed(out))
                             if name.startswith("example"):
                                 self.assertTrue(changed(target))
+
+    def test_reference_labels(self):
+        # Pin the official negatives so a label bug cannot silently redefine them.
+        absent = {name:missing for name,_,_,_,_,missing in cases()}
+        self.assertEqual(absent,dict(example_1=["ROBOT"],example_2=["ROBOT"],
+            puzzle_a_atlas=["VOLCANO"],puzzle_b_cedar=["DESERT"],puzzle_c_nova=["ASTEROID"],
+            puzzle_d_quartz=["DATABASE"],puzzle_e_orion=["PENGUIN"],puzzle_f_harbor=["SUBMARINE"],
+            puzzle_g_maple=["SCULPTURE"],puzzle_h_summit=["CIRCLE"]))
+        self.assertEqual(sum(len(w) for _,_,_,_,w,_ in cases()),124)
+
+    def test_operator_lists(self):
+        # Whatever the operator writes in assets/word_lists, agree with the answer key.
+        for name,image,side,truth in puzzles():
+            frame = cv.imread(image)
+            grids = detect(frame)
+            for file in sorted(Path("assets/word_lists").glob("*/"+name+".txt")):
+                with self.subTest(file=str(file)):
+                    words = load_words(file)
+                    e = Engine(words)
+                    e.index = sorted(range(len(grids)),key=lambda i:grids[i].q[:,0].mean())[side]
+                    e.process(frame,still=True)
+                    found = [w for w,m in e.solution.matches.items() if m]
+                    self.assertEqual(found,[w for w in words if present(truth,w)])
 
     def test_negative(self):
         a = np.full((720,1280,3),225,np.uint8)
