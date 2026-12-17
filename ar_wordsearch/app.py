@@ -92,7 +92,10 @@ def run(args):
                         row.update(inliers=e.tracker.ratio,rms_px=e.tracker.error)
                     row.update(engine_ms=engine_ms,capture_ms=source.capture_ms,debug=debug)
                     auto_save = live and live.observe(row,e,frame)
-                    print(json.dumps(row),file=metrics,flush=True)
+                    if live:
+                        live.log(row,metrics)
+                    else:
+                        print(json.dumps(row),file=metrics,flush=True)
                     if auto_save:
                         live.snapshot(e,frame,out,display,report(e))
                 if args.headless:

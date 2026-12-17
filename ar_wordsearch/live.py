@@ -5,6 +5,7 @@ from time import time_ns
 import cv2 as cv
 from .view import debug_view
 from .reader import matrix
+from .source import load_words
 
 
 def write_json(path, data):
@@ -25,9 +26,20 @@ class LiveSession:
         self.key = None
         self.previous_state = None
         self.started = time_ns()
-        write_json(self.path/"source.json",dict(index=index,backend=source.cap.getBackendName(),
-                   reported=[source.cap.get(k) for k in (3,4,5)],words=str(self.words)))
+        self.failures = 0
+        self.attempt(write_json,self.path/"source.json",
+                     dict(index=index,backend=source.cap.getBackendName(),
+                          reported=[source.cap.get(k) for k in (3,4,5)],words=str(self.words)))
         print("Live session",self.path,flush=True)
+
+    def attempt(self,action,*args,**options):
+        """Evidence is optional. A locked or full disk must not stop the camera."""
+        try:
+            return action(*args,**options)
+        except (OSError,ValueError,cv.error) as error:
+            self.failures += 1
+            if self.failures==1:
+                print("Live evidence could not be saved, the solver continues:",error,flush=True)
 
     def poll(self,engine):
         # Optional local operator controls. Only allow existing project word lists.
@@ -38,11 +50,15 @@ class LiveSession:
             content = command.read_text(encoding="utf-8-sig")
             if content==self.last_command:
                 return
-            data = json.loads(content)
-        except (OSError,ValueError):
-            return
-        self.last_command = content
-        from .source import load_words
+            self.last_command = content
+            return self.execute(json.loads(content),engine)
+        except (OSError,ValueError,TypeError) as error:
+            print("Ignored operator command:",error,flush=True)
+
+    def execute(self,data,engine):
+        if not isinstance(data,dict) or any(not isinstance(data.get(k,""),str)
+                                            for k in ("words","phase","key")):
+            raise ValueError("command.json needs text values for words, phase and key")
         if data.get("words"):
             path = Path(data["words"]).resolve()
             if path.is_relative_to(Path("assets/word_lists").resolve()) and path.suffix==".txt" and path.is_file():
@@ -77,14 +93,20 @@ class LiveSession:
             self.streak = 0
         if e.frames%10==0 or e.state!=self.previous_state:
             row["spatial_std"] = cv.meanStdDev(frame[::8,::8])[1].ravel().tolist()
-            write_json(self.path/"latest.json",row)
+            self.attempt(write_json,self.path/"latest.json",row)
         self.previous_state = e.state
         if self.auto and self.streak==6:
             self.auto = False
             return True
         return False
 
-    def snapshot(self,e,frame,out,display,data):
+    def log(self,row,file):
+        self.attempt(print,json.dumps(row),file=file,flush=True)
+
+    def snapshot(self,*args):
+        self.attempt(self.save_evidence,*args)
+
+    def save_evidence(self,e,frame,out,display,data):
         folder = self.path/f"{e.frames:07d}_{self.phase}_{time_ns()}"
         folder.mkdir()
         images = {"raw":frame,"ar":out,"display":display,"debug":debug_view(frame,e,out)}
