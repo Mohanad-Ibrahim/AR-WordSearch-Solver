@@ -31,7 +31,7 @@ def lattice(patch):
     pos = centers[1:][valid] / [w,h]
     aligned = np.abs(pos % 1 - .5).max(1) < .23
     occupied = len(np.unique(pos[aligned].astype(int),axis=0))/(r*c)
-    if occupied < .74 or np.std(sizes[valid],axis=0).max() < .025:
+    if occupied < .74 or np.std(sizes[valid],axis=0).max() < .015:
         return
     return r, c, (py, px), occupied + (a+b)/2
 
@@ -55,6 +55,8 @@ def detect(frame, cfg=Config(), debug=None) -> list[Grid]:
     contours = cv.findContours(mask,cv.RETR_LIST,cv.CHAIN_APPROX_SIMPLE)[0]
     candidates = []
     for contour in contours:
+        # Text printed over the frame cuts notches into it. The hull closes them.
+        contour = cv.convexHull(contour)
         area = cv.contourArea(contour)
         if area < max(3600,small.size*.012):
             continue

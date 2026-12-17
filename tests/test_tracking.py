@@ -2,12 +2,14 @@
 import unittest
 import cv2 as cv
 import numpy as np
+from PIL import Image,ImageDraw,ImageFont
 from ar_wordsearch.engine import Engine
 from ar_wordsearch.geometry import rectangle
 from ar_wordsearch.preprocessing import gray
 from ar_wordsearch.reader import matrix
 from ar_wordsearch.tracker import Tracker
-from experiments.motion import clutter,measure
+from ar_wordsearch.detector import detect,lattice
+from experiments.motion import caption,clutter,measure
 from experiments.synthetic import WORDS,board,pose
 
 BLANK = np.full((720,1280,3),180,np.uint8)
@@ -30,6 +32,18 @@ def solved(q=None):
         e.process(frame)
     assert e.state=="TRACK",e.note
     return e,frame
+
+
+def sheet(font,seed,letters="BDEHNPRU",n=10):
+    """An upright board using only letters of nearly the same size."""
+    image = Image.new("L",(80*n+1,)*2,255)
+    draw = ImageDraw.Draw(image)
+    face = ImageFont.truetype(f"C:/Windows/Fonts/{font}.ttf",49)
+    rng = np.random.default_rng(seed)
+    for r,c in np.ndindex(n,n):
+        draw.text((80*c+40,80*r+40),str(rng.choice(list(letters))),font=face,anchor="mm",fill=0)
+    draw.rectangle((0,0,80*n,80*n),outline=0,width=7)
+    return cv.resize(np.asarray(image),(512,512),interpolation=cv.INTER_AREA)
 
 
 class Jumps(unittest.TestCase):
@@ -55,6 +69,33 @@ class Jumps(unittest.TestCase):
             self.assertEqual(e.state,"TRACK",(x,e.note))
         self.assertGreater(q.max(),1279)
         self.assertLess(np.linalg.norm(e.grid.q-q,axis=1).max(),5)
+
+
+class Outline(unittest.TestCase):
+    def test_caption_across_the_frame(self):
+        # DroidCam burns white text into the image. Where a letter of it touches the
+        # thin black frame, the contour gets a notch and stops being a quadrilateral.
+        for x in (-340,-268,-224,-172,-128,-76,-4,44):
+            with self.subTest(x=x):
+                q = pose(offset=[x,0])
+                frame = paper(q)
+                caption(frame)
+                grids = detect(frame)
+                self.assertEqual([(g.rows,g.cols) for g in grids],[(10,10)])
+                self.assertLess(np.linalg.norm(grids[0].q-q,axis=1).max(),4)
+
+    def test_even_letter_sizes(self):
+        # Monospaced capitals vary little in size, yet far more than printed dots.
+        for font in ("consola","consolab","courbd"):
+            for seed in range(4):
+                with self.subTest(font=font,seed=seed):
+                    self.assertEqual(lattice(sheet(font,seed))[:2],(10,10))
+
+    def test_dots_are_not_letters(self):
+        dots = np.full((801,801),255,np.uint8)
+        for r,c in np.ndindex(10,10):
+            cv.circle(dots,(80*c+40,80*r+40),18,0,-1)
+        self.assertIsNone(lattice(cv.resize(dots,(512,512),interpolation=cv.INTER_AREA)))
 
 
 class Persistence(unittest.TestCase):
