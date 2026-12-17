@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+tmp/
+# Private: real camera frames and telemetry show people and rooms
+snapshots/
+results/captures/
+results/live_camera/
+results/live.jsonl
+# Unchanged course material, kept on disk only
+lectures/
+# Editor and local secrets
+.vscode/
+.claude/
+.env

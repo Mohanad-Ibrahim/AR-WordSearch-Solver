@@ -1,0 +1,91 @@
+{
+  "finger": {
+    "state": "TRACK",
+    "covered": 2871,
+    "leaks": 0,
+    "visible_fraction": 0.824184411017777
+  },
+  "hand": {
+    "state": "TRACK",
+    "covered": 13830,
+    "leaks": 0,
+    "visible_fraction": 0.46049730695169255
+  },
+  "pen": {
+    "state": "TRACK",
+    "covered": 1910,
+    "leaks": 0,
+    "visible_fraction": 0.7622024390924567
+  },
+  "shadow": {
+    "state": "TRACK",
+    "covered": 0,
+    "leaks": 0,
+    "visible_fraction": 0.7956353082354255
+  },
+  "light": {
+    "state": "TRACK",
+    "covered": 0,
+    "leaks": 0,
+    "visible_fraction": 0.9997488348728826
+  },
+  "replace": [
+    [
+      "LOST",
+      false,
+      false
+    ],
+    [
+      "LOCK",
+      false,
+      false
+    ],
+    [
+      "LOCK",
+      false,
+      false
+    ],
+    [
+      "READ",
+      false,
+      true
+    ],
+    [
+      "READ",
+      false,
+      true
+    ],
+    [
+      "TRACK",
+      true,
+      true
+    ],
+    [
+      "TRACK",
+      true,
+      true
+    ],
+    [
+      "TRACK",
+      true,
+      true
+    ],
+    [
+      "TRACK",
+      true,
+      true
+    ]
+  ],
+  "disappear": [
+    "LOST",
+    "SEARCH",
+    "SEARCH",
+    "LOCK",
+    "LOCK",
+    "READ",
+    "READ",
+    "TRACK",
+    "TRACK",
+    "TRACK"
+  ]
+}

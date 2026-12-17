@@ -1,0 +1,1 @@
+"""Classical AR word search."""

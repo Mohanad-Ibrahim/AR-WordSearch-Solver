@@ -1,0 +1,1 @@
+{"name": "example_2.jpg", "frame": 1, "state": "READ", "detections": 1, "size": [960, 1280], "status": "Single image", "sharpness": 0.0, "interval_ms": 250.3390999918338, "stages_ms": {"gray": 7.200199994258583, "detect": 29.32850000797771, "read": 186.65809999220073, "layer": 16.374099999666214, "project": 3.8361000188160688}}

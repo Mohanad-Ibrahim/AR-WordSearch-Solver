@@ -1,0 +1,3 @@
+# Working on this course project
+
+Use the existing ocr311 interpreter for all Python work. Keep references and lectures unchanged. No uploads, new models, ML classifiers or OCR packages. Ask before installing a dependency. Keep the application independent of evaluation keys. Use the actual pixels in tests and preserve failures in reports. Run `python -m unittest discover -v` and rerun the affected experiments after algorithm changes. Document AI assistance in AI_LOG.md. Separate synthetic footage from genuine owner captures.
