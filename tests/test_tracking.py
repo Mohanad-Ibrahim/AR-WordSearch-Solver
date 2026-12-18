@@ -8,8 +8,10 @@ from ar_wordsearch.geometry import rectangle
 from ar_wordsearch.preprocessing import gray
 from ar_wordsearch.reader import matrix
 from ar_wordsearch.tracker import Tracker
-from ar_wordsearch.view import dashboard
-from ar_wordsearch.detector import detect,lattice
+from ar_wordsearch.overlay import palette
+from ar_wordsearch.view import FOOTER,MISSING,STATE_ROW,dashboard
+from ar_wordsearch.source import load_words
+from ar_wordsearch.detector import centred,detect,lattice
 from experiments.motion import caption,clutter,measure
 from experiments.synthetic import WORDS,board,pose
 
@@ -146,8 +148,104 @@ class Display(unittest.TestCase):
         e.process(BLANK)
         self.assertIn("solution kept",e.note)
         hidden = dashboard(frame,e,20)
-        # Below the state lines the panel keeps the found and missing words.
-        np.testing.assert_array_equal(hidden[180:,-280:],shown[180:,-280:])
+        # Below the state line the bar keeps the found and missing words.
+        np.testing.assert_array_equal(hidden[STATE_ROW:-FOOTER],shown[STATE_ROW:-FOOTER])
+
+
+class Corners(unittest.TestCase):
+    def test_a_wrong_corner_is_never_read(self):
+        # Live session, 18 December: one corner was .75 cells off when a 16 x 16 page was
+        # read. The frame line crossed the cells there and became the letters J and I.
+        _,key = board(16,seed=401)
+        q = pose()
+        frame = paper(q,n=16)
+        pitch = np.linalg.norm(q[1]-q[0])/16
+        for corner in range(4):
+            with self.subTest(corner=corner):
+                e = Engine(WORDS)
+                e.process(frame)
+                self.assertEqual(e.state,"LOCK")
+                wrong = e.grid.q.copy()
+                wrong[corner] += .75*pitch*np.float32([0,1 if corner<2 else -1])
+                e.grid.update(wrong)
+                e.tracker = Tracker(gray(frame),wrong)
+                for _ in range(16):
+                    e.process(frame.copy())
+                    if e.solution is not None and e.state=="TRACK":
+                        break
+                self.assertEqual(e.state,"TRACK",e.note)
+                self.assertEqual(matrix(e.solution.cells),key)
+
+    def test_centred_letters_confirm_the_corners(self):
+        q = pose()
+        frame = gray(paper(q,n=16))
+        pitch = np.linalg.norm(q[1]-q[0])/16
+        self.assertGreater(centred(frame,q,16,16),.9)
+        for corner in range(4):
+            wrong = q.copy()
+            wrong[corner,1] += .75*pitch*(1 if corner<2 else -1)
+            self.assertLess(centred(frame,wrong,16,16),.3)
+
+
+class StatusBar(unittest.TestCase):
+    """Assignment T5 page 5: the bar lies on the frame itself."""
+    def setUp(self):
+        self.e,self.frame = solved()
+        # Symmetric content, so only mirrored text could change the bar.
+        self.plain = np.full_like(self.frame,120)
+
+    def bar(self,image):
+        """Rows of the upper half of the display that differ from the plain video."""
+        return np.flatnonzero(np.any(image[:len(image)//2]!=120,axis=(1,2)))
+
+    def test_bar_lies_on_the_video_and_leaves_most_of_it_visible(self):
+        shown = dashboard(self.plain,self.e,20)
+        h,w = self.plain.shape[:2]
+        self.assertAlmostEqual(shown.shape[1]/shown.shape[0],w/h,delta=.01)
+        rows = self.bar(shown)
+        self.assertGreater(len(rows),0)
+        self.assertLess(rows.max(),.2*len(shown))
+
+    def test_found_words_use_their_line_colours_and_missing_words_do_not(self):
+        shown = dashboard(self.plain,self.e,20)[STATE_ROW:]
+        def painted(color):
+            return np.any(np.all(shown==color,axis=2))
+        matches = self.e.solution.matches
+        self.assertTrue(any(matches.values()))
+        self.assertFalse(all(matches.values()))
+        for word,color in palette(self.e.words).items():
+            self.assertEqual(painted(color),bool(matches[word]),word)
+        self.assertTrue(painted(MISSING))
+
+    def test_state_and_rate_are_shown(self):
+        first = dashboard(self.plain,self.e,20)[:STATE_ROW]
+        self.assertTrue(np.any(first!=dashboard(self.plain,self.e,11)[:STATE_ROW]))
+        self.e.state = "LOST"
+        self.assertTrue(np.any(first!=dashboard(self.plain,self.e,20)[:STATE_ROW]))
+
+    def test_time_of_every_stage_is_shown(self):
+        # Assignment T1 page 3: the loop shows the rate and the time of each stage.
+        self.e.times = dict(flow=8.2,verify=5.1)
+        shown = dashboard(self.plain,self.e,20)
+        self.assertTrue(np.any(shown[-FOOTER:]!=120))
+        self.assertFalse(np.any(shown[-2*FOOTER:-FOOTER]!=120))
+        for changed in (dict(flow=9.9,verify=5.1),dict(flow=8.2)):
+            self.e.times = changed
+            self.assertTrue(np.any(dashboard(self.plain,self.e,20)[-FOOTER:]!=shown[-FOOTER:]))
+
+    def test_mirrored_video_keeps_readable_text(self):
+        np.testing.assert_array_equal(dashboard(self.plain,self.e,20),
+                                      dashboard(self.plain,self.e,20,True))
+        self.plain[300:400,:40] = 0
+        mirrored = dashboard(self.plain,self.e,20,True)
+        middle = len(mirrored)//2
+        self.assertEqual(mirrored[middle,-1].tolist(),[0,0,0])
+        self.assertEqual(mirrored[middle,0].tolist(),[120]*3)
+
+    def test_longest_supplied_list_fits(self):
+        words = load_words("assets/word_lists/full/puzzle_d_quartz.txt")
+        shown = dashboard(self.plain,Engine(words),20)
+        self.assertLess(self.bar(shown).max(),.25*len(shown))
 
 
 class Persistence(unittest.TestCase):

@@ -1,83 +1,133 @@
 # AR Word Search Solver
 
-A Damascus University computer vision project. Point a camera at an uppercase English puzzle inside a black rectangular frame. The solver infers 8–16 rows and columns, reads the letters with static font templates, finds straight words and keeps their highlights on the moving page.
+Point a camera at a printed word search puzzle. The program reads the letters, finds the words of a text file and draws a coloured line over each word. The lines stay on the paper while it moves, turns, tilts or is partly covered.
 
-**See the result immediately** by opening [the clean example](results/example_1.png.dashboard.png), [the perspective example](results/example_2.jpg.dashboard.png) or [a tracking diagnostic](results/tracked.jpg).
+Computer Vision course project, Damascus University. Classical methods only: Python, OpenCV and NumPy. No machine learning, no OCR library.
 
-![Clean example and targets](results/example_1.png.dashboard.png)
+![A solved page](results/example_1.png.dashboard.png)
 
-## First run on this Windows machine
+## 1. Requirements
 
-From the project directory in PowerShell, run the launcher or double click it. It calls the existing user Miniconda installation and activates `ocr311`. It installs nothing.
+* Windows, Python 3.11, a webcam or a phone with DroidCam
+* `numpy==2.4.6`, `opencv-python==5.0.0.93` ([requirements.txt](requirements.txt))
 
-```powershell
-.\run.cmd
-```
+On the project computer the Conda environment `ocr311` already contains everything. On another computer: `pip install -r requirements.txt`. Pillow and the Windows fonts are needed only for some tests and experiments, not for the program.
 
-In Anaconda Prompt or Miniconda Prompt the equivalent commands are
+## 2. Start
+
+Open **Anaconda Prompt** or **Miniconda Prompt** in the project folder:
 
 ```bat
 cd /d C:\Users\mohnd\Desktop\lectures\AR-WordSearch-Solver
 conda activate ocr311
-python -m ar_wordsearch --source assets/examples/example_1.png --words words.txt
-python -m ar_wordsearch --source assets/examples/example_2.jpg --words words.txt --debug
 ```
 
-Both official images have eight matches. ROBOT should be missing. Static inputs stay in READ for inspection. Use Space to advance or quit with Q. The launcher accepts the same arguments as the module.
+| What | Command |
+|---|---|
+| Single image | `python -m ar_wordsearch --source assets/examples/example_1.png --words words.txt` |
+| Folder of images (Space = next) | `python -m ar_wordsearch --source assets/examples --words words.txt` |
+| Video file | `python -m ar_wordsearch --source results/motion.avi --words assets/motion_words.txt` |
+| Webcam | `python -m ar_wordsearch --source 0 --words words.txt` |
+| Phone with DroidCam | `droidcam.cmd` |
 
-## Camera
+In PowerShell write `.\\droidcam.cmd` and `.\\run.cmd`.
 
-Print page 1 of `references/Word_Search_Print_A4_v2 (1).pdf`. Start with **A / Atlas**, the left grid. Center that grid and keep all four corners visible. Use diffuse light and hold still for the first five frames. The challenge list contains eight present words and one absent word, VOLCANO.
+`run.cmd` activates `ocr311` by itself and accepts the same options, so `run.cmd --source 0 --words words.txt` also works in a normal terminal or by double click.
+
+**DroidCam.** Start DroidCam on the phone and on the computer first. Then run `droidcam.cmd`. It uses camera 0, the Media Foundation driver (`msmf`) and 1280 × 720, opens the debug window and saves a private log. By default it loads the Atlas words.
+
+## 3. A new puzzle
+
+1. The puzzle needs capital letters A–Z inside a black frame, 8 to 16 rows and columns. A title and a printed word list around it are ignored.
+2. Write the words in a text file, one per line, for example `my_words.txt`.
+3. Start:
 
 ```bat
-python -m ar_wordsearch --source 0 --words assets/word_lists/challenge/puzzle_a_atlas.txt --metrics results/live.jsonl
+droidcam.cmd --words my_words.txt
+python -m ar_wordsearch --source 0 --words my_words.txt
 ```
 
-The course command below uses the official example list. Print `assets/examples/example_1.png` for it.
+Nothing else has to be prepared. The program does not know any puzzle in advance.
 
-```bat
-python -m ar_wordsearch --source 0 --words words.txt
-python -m ar_wordsearch --source 0 --words words.txt --mirror
-```
+**Try it with the unseen test puzzle:** print [assets/validation/print.pdf](assets/validation/print.pdf) and use `--words assets/validation/words.txt`. Its second page is ordinary text. The program must answer "No regular letter grid".
 
-Use one ASCII alphabetic word per line in UTF-8. Blank lines and duplicate targets are skipped. The normal list has 5–10 entries. Full stress lists may be longer. The pipeline ignores the printed title and printed list. Restart with a different text file to change targets.
+## 4. On the screen
 
-## More ways to run
+* **Top bar:** state, frames per second, number of found words, grid size, then the words. A found word has the colour of its line. A missing word is grey and struck out. A word with `?` was found with doubt and is drawn with dots.
+* **Bottom bar:** milliseconds of every stage of this frame, and the keys.
 
-```bat
-python -m ar_wordsearch --source results/motion.avi --words assets/motion_words.txt
-python -m ar_wordsearch --source assets/print/page1.png --grid 2 --words assets/word_lists/challenge/puzzle_a_atlas.txt
-python -m ar_wordsearch --source assets/print --words assets/word_lists/course/puzzle_b_cedar.txt
-python -m ar_wordsearch --source assets/examples/example_2.jpg --headless --output results --debug
-```
-
-The AVI is generated test footage. The print directory demonstrates stepping over separate images with one fixed list. Only page 1 contains Cedar. For a directory of real captures use `--source snapshots` after pressing S. The nearest grid is first. N cycles through the validated grids. The two grids never share a matrix. The supplied page 1 raster places Cedar slightly nearer the center.
+States: `SEARCH` looks for a grid, `LOCK` waits until it is calm and sharp, `READ` reads, `TRACK` follows, `LOST` removed the drawing because the position is not certain.
 
 | Key | Action |
 |---|---|
+| Space | Pause, or next image |
+| S | Save a snapshot |
+| R | Reset: forget all puzzles and start again |
+| D | Debug window with twelve inner stages |
+| N | Next grid, if several are visible |
 | Q or Esc | Exit |
-| Space | Pause or resume video, advance a still |
-| S | Save original to snapshots and dashboard to results/captures |
-| R | Forget every solved puzzle, reacquire nearest |
-| D | Toggle twelve diagnostic panes |
-| N | Cycle candidate and reacquire |
 
-Solid strokes show exact occurrences. Dotted strokes and CHECK indicate a tentative match. The count excludes tentative matches. MISSING means no accepted path. Orange letters in diagnostics have weak evidence or a small lead. The detector preview is from the last search. `--mirror` flips the composite for display only. Disable mirroring in the camera driver if the input itself contains reversed text.
+## 5. Options
 
-`--live` keeps local telemetry in `results/live_camera/<time>/`, which Git ignores. Every loss of tracking adds one line to `losses/losses.jsonl` with the reason and the evidence, and one small image strip of the moments before and after it, at most 40 strips (about 4 MB) per session. `--no-loss-images` keeps only the text. `--headless` skips windows. `--output DIR` writes a dashboard, overlay, optional diagnostics and detailed JSON for each image, or one dashboard JPEG per video frame. Use a fresh directory to preserve previous runs. `--metrics FILE` writes JSON lines with capture size in height-width order, interval, state, detection counter, tracking residuals and stage times. Intervals include waits and manual pauses. Use an uninterrupted recording to measure speed. `--cell 48` sets the canonical pitch. `--filter` accepts none, gaussian, median or bilateral for detection. `--threshold` accepts normalized, otsu, mean or adaptive for reading.
+| Option | Meaning | Default |
+|---|---|---|
+| `--source` | Camera number, video, image or folder | 0 |
+| `--words` | Word file | words.txt |
+| `--backend` | `auto`, `msmf` or `dshow` camera driver | auto |
+| `--width --height --fps` | Requested camera format | 1280 720 30 |
+| `--grid N` | Use the N-th grid, counted from the image centre | 1 |
+| `--mirror` | Mirror the picture. The text stays readable | off |
+| `--debug` | Open the debug window | off |
+| `--filter` | `none`, `gaussian`, `median`, `bilateral` | gaussian |
+| `--threshold` | `normalized`, `otsu`, `mean`, `adaptive` for reading | normalized |
+| `--cell` | Cell size of the flat page in pixels, 24–128 | 48 |
+| `--output DIR` | Save drawings and JSON | – |
+| `--metrics FILE` | One JSON line per frame | – |
+| `--headless` | No window | off |
+| `--live` | Private session log in `results/live_camera/` | off |
+| `--no-loss-images` | With `--live`: log losses without images | – |
 
-## Environment and troubleshooting
+## 6. Project structure
 
-Verified in existing Python 3.11.15 with NumPy 2.4.6 and opencv-python 5.0.0.93. See [runtime versions](requirements.txt). Pillow 13.0.0 and Windows fonts are used offline by experiments. No training, OCR engine, network service or installation is required. If conda is missing from PowerShell, use `.\run.cmd --source 0 --words words.txt` or the Miniconda Prompt.
+```text
+ar_wordsearch/   the program
+assets/          word lists, examples, print pages, letter templates, validation puzzle
+experiments/     measurements
+tests/           automatic tests: python -m unittest discover -v
+results/         measured results
+docs/            documentation
+```
 
-* Camera unavailable? Close other capture applications, check Windows camera access and try index 1. Capture requests 1280×720. Inspect actual dimensions in the metrics file.
-* Stuck in SEARCH? Include an unbroken dark border. Reduce glare and move closer. Aim for 28 or more original pixels per cell. A larger canonical pitch cannot restore missing strokes.
-* Page hidden or lost? The answer is kept. Show the page again and the highlights return without a new reading.
-* Repeated LOCK or LOST? Hold the page flat, increase light, uncover it and press R. Start clear before using a hand or pen. A sharp shadow can suppress valid strokes. A thin or low-contrast obstruction can escape masking. Very similar replacement puzzles can escape identity checks.
-* Wrong grid? Center the intended one and press R, or use N. If the file cannot decode, try the included MJPEG AVI. Headless output works without a desktop.
+| Document | Content |
+|---|---|
+| [FINAL_PROJECT_STATUS.md](docs/FINAL_PROJECT_STATUS.md) | Every requirement, evidence, open tasks |
+| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Modules, states, data flow |
+| [ALGORITHMS.md](docs/ALGORITHMS.md) | How each algorithm works |
+| [FUNCTION_REFERENCE.md](docs/FUNCTION_REFERENCE.md) | Important functions |
+| [LECTURE_TRACEABILITY.md](docs/LECTURE_TRACEABILITY.md) | Source of every technique in the labs and the assignment |
+| [TESTING.md](docs/TESTING.md) | Tests, results, failures |
+| [DISCUSSION_GUIDE_AR.md](docs/DISCUSSION_GUIDE_AR.md), [STUDY_ROADMAP_AR.md](docs/STUDY_ROADMAP_AR.md) | Arabic study guide and lesson plan |
+| [SUBMISSION.md](docs/SUBMISSION.md) | Physical session, video script, deliverables |
+| [AI_LOG.md](AI_LOG.md) | AI assistance |
 
-## Study and submission
+## 7. Problems and solutions
 
-[Pipeline](docs/ARCHITECTURE.md) · [Algorithms](docs/ALGORITHMS.md) · [Arabic oral guide](docs/DISCUSSION_GUIDE_AR.md) · [Reproduction and results](docs/TESTING.md) · [Requirement coverage](docs/REQUIREMENTS_TRACEABILITY.md) · [Report and recording](docs/SUBMISSION.md) · [AI assistance](AI_LOG.md).
+| Problem | Solution |
+|---|---|
+| "Cannot open camera" | Start DroidCam first, close other camera programs, try `--source 1` or `--backend dshow` |
+| Black picture | Connect the phone again in DroidCam, restart the program |
+| Stays in SEARCH | Show the whole black frame, go closer (a cell needs about 28 pixels), avoid glare |
+| Stays in LOCK or READ | Hold the page still for two seconds, more light, wait for the autofocus |
+| A word is missing although it is there | Hold the page flat and sharp, press R |
+| Wrong grid | Move the right one to the centre and press R, or press N |
+| Drawing disappears | The position was not certain. Show the whole page, it returns without reading again |
+| Old words | The word file is read only at the start. Start the program again |
+| `conda` not found | Use `run.cmd` or `droidcam.cmd` |
 
-Physical camera validation, ten genuine snapshots, the team's completed PDF and the continuous live recording remain open.
+## 8. Known limits
+
+* Cells under 28 pixels and tilt above 60° are unreliable.
+* Thin serif letters suffer first from motion blur.
+* Decorative fonts and handwriting are not supported.
+* Dim light together with a hard shadow hides some free letters.
+* The whole frame must be visible once. Afterwards it may leave the picture in part.

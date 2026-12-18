@@ -34,6 +34,11 @@ def report(e):
     return data
 
 
+# Academic reference:
+# Lab 7, CV_Lab7_Segmentation_Background_Subtraction_and_Motion.ipynb
+#   section 2, cell 20: VideoCapture loop with waitKey
+# Assignment: T1 page 3 (live loop, keys, snapshot), T5 page 6 (one command, debug, reset)
+# Purpose: the main loop: read, process, show, log, react to keys.
 def run(args):
     if not 24<=args.cell<=128:
         raise ValueError("Choose a cell width from 24 to 128")

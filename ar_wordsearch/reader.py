@@ -10,6 +10,12 @@ from .geometry import Grid, cell_map, Config
 BANK = Path(__file__).resolve().parents[1]/"assets/templates/fonts.npz"
 
 
+# Academic reference:
+# Lecture 1, lecture1_computer_vision.ipynb
+#   section 3.1, cells 17/18: resize with INTER_AREA
+# Outside the labs: connected components, named by the assignment.
+# Assignment: T3 page 4, separate the letter and unify its size and position
+# Purpose: place the central component in a 28 x 28 image, 22 pixels at its longer side.
 def normalize(tile):
     _, labels, stats, centers = cv.connectedComponentsWithStats(tile)
     canvas = np.zeros((28,28),np.uint8)
@@ -34,6 +40,11 @@ def normalize(tile):
     return canvas
 
 
+# Academic reference:
+# Lab 5, CV_Lab5_Interpolation_Pyramids_Contours_and_Hough.ipynb
+#   section 4, cell 25: contour hierarchy: a hole is a contour inside another
+# Assignment: T3 page 4, second feature: holes or aspect ratio
+# Purpose: separate O/Q, D/O, E/F and P/R when their masks look alike.
 def features(glyph):
     binary = np.uint8(glyph > 127)
     x,y,w,h = cv.boundingRect(binary)
@@ -43,18 +54,33 @@ def features(glyph):
     return holes, w/max(1,h), binary[18:26,18:26].mean()
 
 
+# Academic reference:
+# Lab 6, CV_Lab6_Feature_Detection_and_Matching.ipynb
+#   section 6, cells 71/72: TM_CCOEFF_NORMED: subtract the mean, divide by the norm
+# Assignment: T3 page 4, template matching
+# Purpose: after this step the dot product of two images is their normalized cross-correlation.
 def vectors(images):
     a = np.array([cv.GaussianBlur(im,(5,5),.85) for im in images],np.float32).reshape(len(images),-1)
     a -= a.mean(1,keepdims=True)
     return a / np.maximum(1,np.linalg.norm(a,axis=1,keepdims=True))
 
 
+# Academic reference:
+# Lab 6, CV_Lab6_Feature_Detection_and_Matching.ipynb
+#   section 6, cells 71/72: templates
+# Assignment: T3 page 4, templates A to Z in at least four fonts
+# Purpose: 13 font files of 7 families at 2 sizes, rendered once by experiments/templates.py. No training.
 @lru_cache(maxsize=1)
 def templates():
     data = np.load(BANK)["glyphs"].reshape(-1,28,28)
     return vectors(data), np.float32([features(t) for t in data])
 
 
+# Academic reference:
+# Lab 6, CV_Lab6_Feature_Detection_and_Matching.ipynb
+#   section 6, cells 71/72: normalized correlation, best score wins
+# Assignment: T3 page 4, template matching and a second feature
+# Purpose: correlate every glyph with every template, subtract shape penalties, keep the best font.
 def compare(glyphs, enhanced=True):
     bank, shapes = templates()
     raw = vectors(glyphs) @ bank.T
@@ -79,6 +105,11 @@ def observe(patch, grid: Grid, cfg=Config()):
     return compare(glyphs,cfg.enhanced)
 
 
+# Academic reference:
+# Lab 6, CV_Lab6_Feature_Detection_and_Matching.ipynb
+#   section 6, cell 71: always look at the score: a best match exists even for a wrong object
+# Assignment: T3 page 4, letter, confidence score and three candidates
+# Purpose: confidence combines a high score with a clear lead over the second candidate.
 def decode(grid, scores, raw):
     cells = cell_map(grid)
     for cell, row, correlations in zip(cells.values(),scores,raw):

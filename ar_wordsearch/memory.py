@@ -12,6 +12,11 @@ from .preprocessing import gray
 from .tracker import points_in, register, visible_area
 
 
+# Academic reference:
+# Not in the supplied labs.
+# Outside the labs: engineering structure.
+# Assignment: T4 page 5, do not detect, read or search again in every frame
+# Purpose: keep the solution of a page and what is needed to find the page again.
 @dataclass
 class Puzzle:
     solution: object
@@ -61,6 +66,11 @@ class Puzzle:
         return better,view
 
 
+# Academic reference:
+# Lab 2, CV_Lab2_3_Filtering_and_Morphological_Operations.ipynb
+#   section 4.1, cells 25/26: Sobel gradient magnitude
+# Assignment: T4 page 5, do not use blurred frames
+# Purpose: mean edge strength as a measure of sharpness.
 def clearness(patch):
     """Mean edge strength of the normalized page. Blur and low resolution reduce it."""
     normal = contrast(patch).astype(np.float32)
@@ -108,6 +118,11 @@ def by_outline(frame, quads, puzzles):
 CLEAR,WEAK = 8,1
 
 
+# Academic reference:
+# Lab 6, CV_Lab6_Feature_Detection_and_Matching.ipynb
+#   section 6, cell 71: a best match always exists, so a score limit is needed
+# Assignment: T4 page 5, detect that another page replaced this one
+# Purpose: collect proof that the letters belong to no stored page before starting over.
 def contradicts(frame, q, puzzles):
     """Weight of the evidence that the outline shows a puzzle that is not stored.
 
@@ -130,6 +145,15 @@ def contradicts(frame, q, puzzles):
 ORB = dict(nfeatures=900,scaleFactor=1.25,nlevels=7,fastThreshold=12)
 
 
+# Academic reference:
+# Lab 6, CV_Lab6_Feature_Detection_and_Matching.ipynb
+#   section 4, cells 42/43: ORB_create
+# Lab 6, CV_Lab6_Feature_Detection_and_Matching.ipynb
+#   section 7, cells 85/86: BFMatcher, NORM_HAMMING, findHomography
+# Outside the labs: cross-check instead of the ratio test of the lab, because letters repeat, and
+#   USAC_PROSAC (Chum and Matas, 2005), a RANSAC that tries the best matches first.
+# Assignment: T4 page 5, ORB features
+# Purpose: find a stored page when its outline is hidden or leaves the image.
 def by_features(g, puzzle):
     """ORB pose for a page whose outline is hidden, broken or outside the image."""
     points,codes = puzzle.features

@@ -4,6 +4,12 @@ from .geometry import Grid, Config, order, rectangle
 from .preprocessing import gray, ink, smooth, strip_lines
 
 
+# Academic reference:
+# Not in the supplied labs.
+# Outside the labs: projection profile, named by the assignment.
+# Assignment: T2 page 4, rows and columns from the projection profile
+# Purpose: score 8 to 16 equal cells. Ink should peak at cell centres and vanish between them,
+#   so the profile is compared with a cosine of each possible period.
 def period(profile):
     """Reward foreground near cell centers, penalize ink on cell boundaries."""
     p = cv.GaussianBlur(profile.astype(np.float32)[None], (13,1), 2)[0]
@@ -15,6 +21,11 @@ def period(profile):
     return int(counts[best]), float(scores[best]), p
 
 
+# Academic reference:
+# Not in the supplied labs.
+# Outside the labs: connected components, named by the assignment (T3 page 4).
+# Assignment: T2 page 4, choose the candidate with regular rows and columns, and "Rejection"
+# Purpose: accept a quadrilateral only if letters fill the centres of a regular grid.
 def lattice(patch):
     mask = strip_lines(ink(patch))
     margin = max(2, len(mask)//55)
@@ -36,6 +47,12 @@ def lattice(patch):
     return r, c, (py, px), occupied + (a+b)/2
 
 
+# Academic reference:
+# Lab 6, CV_Lab6_Feature_Detection_and_Matching.ipynb
+#   section 2, cell 14: a corner has strong gradients in two directions
+# Outside the labs: cornerSubPix (Foerstner and Guelch, 1987).
+# Assignment: T2 page 4, corners at sub-pixel accuracy
+# Purpose: move each corner to the point where the nearby gradients meet.
 def refine(g, q, scale):
     radius = max(3, round(4/scale))
     if np.any(q < radius+1) or np.any(q >= np.array(g.shape[::-1])-radius-1):
@@ -46,6 +63,12 @@ def refine(g, q, scale):
     return out if np.max(np.abs(q-out)) <= radius else q
 
 
+# Academic reference:
+# Lab 5, CV_Lab5_Interpolation_Pyramids_Contours_and_Hough.ipynb
+#   section 4, cell 25: the grid frame as an outline of straight sides
+# Outside the labs: robust line fitting, fitLine with the Huber distance (Huber, 1964).
+# Assignment: T2 page 4, corners at sub-pixel accuracy
+# Purpose: a fitted line uses 64 samples per side, so one hidden or damaged corner does not matter.
 def snap(g, q, cell):
     """Corners from straight lines fitted to the printed frame, or None.
 
@@ -87,6 +110,47 @@ def snap(g, q, cell):
     return corners
 
 
+# Academic reference:
+# Not in the supplied labs.
+# Outside the labs: own check built from connected components (T3 page 4).
+# Assignment: T2 page 4, square cells around the letters
+# Purpose: reject corners that the letters themselves contradict, before anything is read.
+def centred(g,q,rows,cols):
+    """Share of letters in the middle of their cells, at the worst of the four corners.
+
+    One displaced corner shifts only the letters around it, so the whole page still looks
+    regular while those cells contain the frame line.
+    """
+    s = 32
+    w,h = s*cols,s*rows
+    H = cv.getPerspectiveTransform(np.float32(q),rectangle(w,h))
+    mask = strip_lines(ink(cv.warpPerspective(g,H,(w,h))))
+    _,_,stats,centers = cv.connectedComponentsWithStats(mask)
+    size = stats[1:,2:4].max(1)/s
+    pos = centers[1:][(size>.25) & (size<.95)]/s
+    middle = np.abs(pos%1-.5).max(1)<.25
+    share = [1.]
+    for side in (pos[:,0]<cols/3,pos[:,0]>cols*2/3):
+        for end in (pos[:,1]<rows/3,pos[:,1]>rows*2/3):
+            # A covered corner holds too few letters to say anything.
+            if (side & end).sum()>2:
+                share.append(float(middle[side & end].mean()))
+    return min(share)
+
+
+# Academic reference:
+# Lecture 1, lecture1_computer_vision.ipynb
+#   section 3.1, cells 17/18: resize with INTER_AREA
+# Lab 7, CV_Lab7_Segmentation_Background_Subtraction_and_Motion.ipynb
+#   section 1.1, cells 3/4: adaptiveThreshold
+# Lab 5, CV_Lab5_Interpolation_Pyramids_Contours_and_Hough.ipynb
+#   section 4, cells 25/26: findContours
+# Lab 7, CV_Lab7_Segmentation_Background_Subtraction_and_Motion.ipynb
+#   section 3, cell 25: contourArea
+# Outside the labs: convexHull and approxPolyDP (Douglas and Peucker, 1973), the usual way to obtain
+#   the convex quadrilaterals that the assignment asks for.
+# Assignment: T1 page 3 (detect on a reduced copy), T2 page 4 (convex quadrilaterals, not the largest)
+# Purpose: find the printed frame and return only outlines that contain a regular letter grid.
 def detect(frame, cfg=Config(), debug=None) -> list[Grid]:
     g = gray(frame)
     scale = min(1.,cfg.detection_width/max(g.shape))

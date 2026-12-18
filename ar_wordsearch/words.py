@@ -17,6 +17,11 @@ class Match:
         return self.path[-1]
 
 
+# Academic reference:
+# Not in the supplied labs.
+# Outside the labs: plain string comparison over the neighbour map.
+# Assignment: T3, "Search Engine" page 4 and "Tolerant Search" page 5
+# Purpose: try every start cell in eight directions, then allow one or two doubtful letters.
 def search(cells: dict, words, tolerant=True) -> dict[str,list[Match]]:
     result = {}
     for word in words:

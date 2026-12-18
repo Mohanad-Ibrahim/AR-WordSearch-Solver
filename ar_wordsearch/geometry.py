@@ -14,6 +14,11 @@ class Config:
     min_sharpness: float = 35
 
 
+# Academic reference:
+# Lab 2, CV_Lab2_3_Filtering_and_Morphological_Operations.ipynb
+#   section 1.2.2, cells 11/12: the four corners need one fixed order
+# Assignment: T2 page 4, "Corners and Perspective Warp", fixed order under any rotation
+# Purpose: sort by angle around the centre, start at the corner nearest the image origin.
 def order(points: np.ndarray) -> np.ndarray:
     """Clockwise in image space. First corner is provisional until reading."""
     q = np.float32(points).reshape(4, 2)
@@ -22,6 +27,13 @@ def order(points: np.ndarray) -> np.ndarray:
     return np.roll(q, -q.sum(1).argmin(), axis=0)
 
 
+# Academic reference:
+# Lab 2, CV_Lab2_3_Filtering_and_Morphological_Operations.ipynb
+#   section 1.2, cell 8: homogeneous coordinates and division by w
+# Lab 6, CV_Lab6_Feature_Detection_and_Matching.ipynb
+#   section 7, cell 86: perspectiveTransform
+# Assignment: T2 page 4 and T5 page 5
+# Purpose: move points between the camera image and the flat page.
 def transform(points, H):
     return cv.perspectiveTransform(np.float32(points).reshape(-1, 1, 2), H).reshape(-1, 2)
 
@@ -30,6 +42,11 @@ def rectangle(w, h):
     return np.float32([[0, 0], [w-1, 0], [w-1, h-1], [0, h-1]])
 
 
+# Academic reference:
+# Lab 2, CV_Lab2_3_Filtering_and_Morphological_Operations.ipynb
+#   section 1.2.2, cells 11/12: getPerspectiveTransform, warpPerspective
+# Assignment: T2 page 4, keep the homography and its inverse
+# Purpose: one object for the corners, the size, H (camera to page) and its inverse (page to camera).
 @dataclass
 class Grid:
     q: np.ndarray
@@ -81,6 +98,11 @@ def update_centers(cells, grid):
         c.camera = tuple(map(float, p))
 
 
+# Academic reference:
+# Not in the supplied labs.
+# Outside the labs: plain indexing, described by the assignment.
+# Assignment: T2 page 4, "Cell Map and Neighbors"
+# Purpose: row, column, centre through the inverse matrix and up to eight neighbours per cell.
 def cell_map(grid: Grid) -> dict:
     s = grid.cell
     cells = {}

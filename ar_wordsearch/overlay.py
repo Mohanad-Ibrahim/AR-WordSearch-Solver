@@ -5,11 +5,22 @@ import numpy as np
 OUTLINE = (187,225,86)
 
 
+# Academic reference:
+# Lecture 1, lecture1_computer_vision.ipynb
+#   section 2.2, cells 15/16: HSV colour space
+# Assignment: T5 page 5, a different colour per word
+# Purpose: steps of 68.75 of 180 hue units keep neighbouring words apart.
 def palette(words):
     hsv = np.uint8([[[int(i*68.75)%180,195,245] for i,_ in enumerate(words)]])
     return {word:tuple(map(int,c)) for word,c in zip(words,cv.cvtColor(hsv,cv.COLOR_HSV2BGR)[0])}
 
 
+# Academic reference:
+# Lab 6, CV_Lab6_Feature_Detection_and_Matching.ipynb
+#   section 8, cells 99/100: weighted sum of two images
+# Outside the labs: premultiplied alpha (Porter and Duff, 1984).
+# Assignment: T5 page 5, "Overlay Layer": thick half-transparent line with round ends
+# Purpose: draw once on the flat page, again only if the result changes.
 def layer(solution):
     w,h = solution.grid.size
     out = np.zeros((h,w,4),np.uint8)
@@ -33,6 +44,15 @@ def layer(solution):
     return out
 
 
+# Academic reference:
+# Lab 2, CV_Lab2_3_Filtering_and_Morphological_Operations.ipynb
+#   section 1.2.2, cells 11/12: warpPerspective
+# Lab 6, CV_Lab6_Feature_Detection_and_Matching.ipynb
+#   section 8, cells 99/100: blending
+# Lab 6, CV_Lab6_Feature_Detection_and_Matching.ipynb
+#   section 9, cells 113/114: masks
+# Assignment: T5 page 5, "Projection" with the inverse homography, and page 6, "Occlusion"
+# Purpose: lay the drawing on the camera image, except where the mask hides it.
 def project(frame, grid, overlay, blocked=None):
     out = frame.copy()
     x,y,w,h = cv.boundingRect(grid.q)

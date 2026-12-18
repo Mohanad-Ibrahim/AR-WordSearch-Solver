@@ -3,7 +3,7 @@ import cv2 as cv
 import numpy as np
 from .geometry import Config, transform, update_centers
 from .preprocessing import gray
-from .detector import detect, snap
+from .detector import centred, detect, snap
 from .solve import orient, stabilize
 from .reader import matrix, observe
 from .tracker import Tracker
@@ -12,6 +12,13 @@ from .occlusion import PITCH, Reference, aligned, cells_in_view
 from .overlay import layer, project
 
 
+# Academic reference:
+# Lab 2, CV_Lab2_3_Filtering_and_Morphological_Operations.ipynb
+#   section 4.1, cells 25/26: Sobel
+# Lab 6, CV_Lab6_Feature_Detection_and_Matching.ipynb
+#   section 2, cell 14: the matrix M of gradient products
+# Assignment: T4 page 5, do not read frames with motion blur
+# Purpose: the smaller eigenvalue of M is low if one direction was smeared.
 def directional_detail(patch):
     """Normalized gradient energy along the weakest direction at a fixed scale."""
     x,y = (cv.Sobel(patch,cv.CV_32F,a,b,ksize=3)/8 for a,b in [(1,0),(0,1)])
@@ -20,6 +27,11 @@ def directional_detail(patch):
     return np.linalg.eigvalsh(tensor)[0]/max(1.,patch.var())
 
 
+# Academic reference:
+# Not in the supplied labs.
+# Outside the labs: state machine, required by the assignment.
+# Assignment: T4 page 5, "State Machine" with SEARCH, LOCK, READ, TRACK and LOST
+# Purpose: connect all stages and decide in every frame which of them must run.
 class Engine:
     HOLD = 4          # fresh undecided frames before the overlay is withdrawn
     STRANGER = 8      # evidence for another puzzle: one clear sighting where the old page
@@ -30,6 +42,7 @@ class Engine:
         self.cfg = config
         self.frames = self.detections = self.reads = self.updates = self.index = 0
         self.last_frame = None
+        self.times = {}
         # The first ORB call starts OpenCL, about 200 ms. Pay it before the camera runs,
         # not at the moment the first puzzle is stored.
         cv.ocl.haveOpenCL()
@@ -408,6 +421,8 @@ class Engine:
 
     def read(self,frame,g,motion):
         patch = self.grid.warp(g)
+        # Variance of the Laplacian: few strong second derivatives mean a blurred page.
+        # Not in the supplied labs. It serves "do not read blurred frames" (T4 page 5).
         self.sharpness = float(cv.Laplacian(patch,cv.CV_32F).var())
         self.mark("clarity")
         if self.age>65:
@@ -429,6 +444,10 @@ class Engine:
             if corners is not None:
                 self.grid.update(corners)
                 patch = self.grid.warp(g)
+            # Curved paper hides a line from snap, so ask the letters about every corner.
+            if centred(g,self.grid.q,self.grid.rows,self.grid.cols)<.4:
+                self.lost("Corners unclear")
+                return False
             self.solution,sample = orient(self.grid,patch,self.words,self.cfg)
             self.reads += 1
             if self.solution.ambiguous:

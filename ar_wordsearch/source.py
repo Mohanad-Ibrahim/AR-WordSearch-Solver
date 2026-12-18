@@ -13,6 +13,13 @@ def load_words(path):
     return list(dict.fromkeys(w.upper() for w in words))
 
 
+# Academic reference:
+# Lab 7, CV_Lab7_Segmentation_Background_Subtraction_and_Motion.ipynb
+#   section 2, cell 20: VideoCapture
+# Lecture 1, lecture1_computer_vision.ipynb
+#   section 1.1, cells 3/4: imread
+# Assignment: T1 page 3, one class for camera, video file and image folder
+# Purpose: the engine never knows where a frame comes from.
 class VideoSource:
     def __init__(self,source: str,backend='auto',width=1280,height=720,fps=30):
         self.capture_ms = 0.

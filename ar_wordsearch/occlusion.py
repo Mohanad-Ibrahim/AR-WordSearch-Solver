@@ -37,6 +37,11 @@ def spread(cells):
     return np.repeat(np.repeat(cells,PITCH,0),PITCH,1)
 
 
+# Academic reference:
+# Lab 2, CV_Lab2_3_Filtering_and_Morphological_Operations.ipynb
+#   section 6.4, cells 44/45: closing, MORPH_CLOSE
+# Assignment: T4 page 5, uneven light and shadow with background normalization
+# Purpose: the same correction as preprocessing.ink, without the threshold.
 def contrast(patch):
     """Ink on white paper. The closing keeps the step at a shadow edge, so a shadow vanishes."""
     g = gray(patch)
@@ -44,12 +49,23 @@ def contrast(patch):
     return cv.GaussianBlur(cv.divide(g,np.maximum(paper,1),scale=255),(5,5),1)
 
 
+# Academic reference:
+# Lab 6, CV_Lab6_Feature_Detection_and_Matching.ipynb
+#   section 6, cells 71/72: TM_CCOEFF_NORMED
+# Assignment: T4 page 5, page replacement and occlusion
+# Purpose: one zero-mean unit vector per cell, ready for normalized correlation.
 def signature(normalized):
     a = tiles(normalized)[:,:,3:-3,3:-3].astype(np.float32)
     a -= a.mean((2,3),keepdims=True)
     return a/np.maximum(np.linalg.norm(a,axis=(2,3),keepdims=True),1)
 
 
+# Academic reference:
+# Lab 6, CV_Lab6_Feature_Detection_and_Matching.ipynb
+#   section 6, cell 71: correlation after subtracting a mean
+# Outside the labs: own step: the mean letter is subtracted in addition to the mean brightness.
+# Assignment: T4 page 5, detect that another page replaced this one
+# Purpose: remove what all letters share, so that only the difference between letters counts.
 def distinctive(structure, common):
     """Glyph evidence without the average letter, which every puzzle shares.
 
@@ -75,6 +91,12 @@ def edges(normal):
     return float(np.hypot(cv.Sobel(a,cv.CV_32F,1,0),cv.Sobel(a,cv.CV_32F,0,1)).mean())
 
 
+# Academic reference:
+# Lecture 1, lecture1_computer_vision.ipynb
+#   section 2.2, cells 15/16: separate colour from brightness (HSV)
+# Outside the labs: normalized RGB instead of the HSV of the lab, stable for almost grey paper.
+# Assignment: T4 page 5 and T5 page 6, occlusion, with shadow tolerated
+# Purpose: skin changes the share of red, green and blue. A shadow changes only the brightness.
 def tone(patch):
     """Colour without brightness. A shadow keeps it, skin changes it."""
     a = cv.GaussianBlur(patch,(3,3),0).astype(np.float32)+4
@@ -90,6 +112,12 @@ def cells_in_view(grid, shape):
     return inside[:-1,:-1] & inside[1:,:-1] & inside[:-1,1:] & inside[1:,1:]
 
 
+# Academic reference:
+# Lab 6, CV_Lab6_Feature_Detection_and_Matching.ipynb
+#   section 5, cell 57: filter2D with an own kernel
+# Outside the labs: linear motion blur kernel.
+# Assignment: T1 page 3 (motion blur) and T4 page 5
+# Purpose: blur the stored page like the moving camera does, before comparing them.
 def streak(size, vector):
     """Line kernel for motion blur along a displacement in rectified pixels."""
     kernel = np.zeros((2*size+1,2*size+1),np.float32)
@@ -125,6 +153,15 @@ class View:
         return "unclear"
 
 
+# Academic reference:
+# Lab 6, CV_Lab6_Feature_Detection_and_Matching.ipynb
+#   section 6, cells 71/72: normalized correlation
+# Lab 6, CV_Lab6_Feature_Detection_and_Matching.ipynb
+#   section 9, cells 113/114: masks
+# Lab 2, CV_Lab2_3_Filtering_and_Morphological_Operations.ipynb
+#   section 6, cell 34: morphology cleans the mask
+# Assignment: T4 page 5 "Occlusion and Lighting", T5 page 6 "Occlusion"
+# Purpose: decide for every cell: same letter, covered by an object, or merely unclear.
 class Reference:
     def __init__(self, patch):
         self.patch = patch

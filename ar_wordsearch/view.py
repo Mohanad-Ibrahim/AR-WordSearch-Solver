@@ -6,45 +6,96 @@ DARK = (39,27,19)
 WHITE = (247,244,237)
 MINT = (187,225,86)
 MUTED = (190,168,146)
+MISSING = (150,140,132)
+STATE_ROW = 34
+FOOTER = 24
 
 
 def text(a,label,x,y,color=WHITE,size=.5,weight=1):
     cv.putText(a,str(label),(x,y),cv.FONT_HERSHEY_SIMPLEX,size,color,weight,cv.LINE_AA)
 
 
-def dashboard(image,e,fps,mirror=False,paused=False):
-    h,w = image.shape[:2]
-    scale = min(1100/w,730/h)
-    view = cv.resize(image,None,fx=scale,fy=scale,interpolation=cv.INTER_AREA)
-    h,w = view.shape[:2]
-    h = max(490,h,205+25*len(e.words))
-    panel = np.full((h+44,w+286,3),DARK,np.uint8)
-    panel[:len(view),:w] = cv.flip(view,1) if mirror else view
-    x = w+21
-    text(panel,"WORD SEARCH   /   AR",x,34,MUTED,.53)
-    text(panel,"PAUSED" if paused else e.state,x,74,MINT,.85,2)
-    text(panel,f"{fps:.1f} fps",x+157,72,WHITE,.52)
-    text(panel,e.note,x,102,MUTED,.42)
-    if e.grid:
-        text(panel,f"{e.grid.rows} x {e.grid.cols}    GRID {e.index+1} OF {len(e.grids)}",x,127,MUTED,.45)
-    cv.line(panel,(x,145),(w+262,145),(78,59,45))
-    # The list stays while the page is hidden. Nothing is drawn on the image then.
+def measure(label,size,weight=1):
+    return cv.getTextSize(label,cv.FONT_HERSHEY_SIMPLEX,size,weight)[0][0]
+
+
+# Academic reference:
+# Lab 6, CV_Lab6_Feature_Detection_and_Matching.ipynb
+#   section 8, cells 99/100: addWeighted
+# Assignment: T5 page 5, "Status Bar" on the frame itself
+# Purpose: words in their line colours, missing words grey and struck out, state and FPS.
+def status_bar(view,e,fps,paused=False):
+    """Draw the state, rate and word list on the video itself (assignment T5, page 5)."""
+    width = view.shape[1]
+    # The list stays while the page is hidden. Nothing else is drawn on the image then.
     solution = e.solution if e.overlay is not None else e.puzzle and e.puzzle.solution
     ready = bool(solution) and not solution.ambiguous
     matches = solution.matches if ready else {}
     count = sum(bool(m) and not m[0].uncertain for m in matches.values())
-    text(panel,f"FOUND   {count} / {len(e.words)}" if ready else "TARGETS",x,174,WHITE,.52,1)
-    for i,(word,color) in enumerate(palette(e.words).items()):
+
+    words = []
+    x,y = 14,STATE_ROW+14
+    for word,color in palette(e.words).items():
         paths = matches.get(word,[])
-        y = 201+25*i
-        if paths:
-            cv.circle(panel,(x+6,y-5),6,color,-1,cv.LINE_AA)
-        status = ("CHECK" if paths[0].uncertain else "") if paths else ("MISSING" if ready else "")
-        text(panel,word,x+23,y,WHITE if paths else MUTED,min(.49,7/len(word)))
-        text(panel,status,x+180,y,(110,169,255),.4)
-    cv.line(panel,(0,h),(panel.shape[1],h),(78,59,45))
-    text(panel,"SPACE Pause / Next    S Save    R Reset    D Debug    N Grid    Q Exit",16,h+28,MUTED,.46)
-    return panel
+        label = word+"?" if paths and paths[0].uncertain else word
+        step = measure(label,.5,2)+20
+        if x+step>width and x>14:
+            x,y = 14,y+21
+        words.append((label,x,y,color if paths else MISSING if ready else WHITE,ready and not paths))
+        x += step
+    bar = view[:y+9]
+    cv.addWeighted(bar,.22,np.full_like(bar,DARK),.78,0,dst=bar)
+
+    state = "PAUSED" if paused else e.state
+    text(bar,state,14,24,MINT,.7,2)
+    x = 24+measure(state,.7,2)
+    details = [f"{fps:.1f} fps",f"FOUND {count}/{len(e.words)}" if ready else "TARGETS"]
+    if e.grid:
+        details.append(f"{e.grid.rows}x{e.grid.cols}  GRID {e.index+1}/{len(e.grids)}")
+    for label,color in [*((d,WHITE) for d in details),(e.note,MUTED)]:
+        if x+measure(label,.45)>width-10:
+            break
+        text(bar,label,x,23,color,.45)
+        x += measure(label,.45)+18
+    for label,x,y,color,missing in words:
+        text(bar,label,x,y,color,.5,1 if missing else 2)
+        if missing:
+            cv.line(bar,(x,y-5),(x+measure(label,.5),y-5),color,1)
+
+
+# Academic reference:
+# Lab 6, CV_Lab6_Feature_Detection_and_Matching.ipynb
+#   section 8, cells 99/100: addWeighted
+# Assignment: T1 page 3, show the time of every stage
+# Purpose: milliseconds of the stages that ran for this frame.
+def footer(view,e):
+    """Time of every stage of this frame (assignment T1, page 3) and the keys."""
+    width = view.shape[1]
+    bar = view[-FOOTER:]
+    cv.addWeighted(bar,.22,np.full_like(bar,DARK),.78,0,dst=bar)
+    label = "   ".join(f"{stage} {ms:.1f}" for stage,ms in e.times.items())+" ms"
+    text(bar,label,14,16,WHITE,.4)
+    keys = "Space pause  S save  R reset  D debug  N grid  Q exit"
+    x = width-14-measure(keys,.4)
+    if x>24+measure(label,.4):
+        text(bar,keys,x,16,MUTED,.4)
+
+
+# Academic reference:
+# Lecture 1, lecture1_computer_vision.ipynb
+#   section 3.5, cells 25/26: flip
+# Assignment: T5 page 5, --mirror
+# Purpose: mirror the picture first and write afterwards, so the text stays readable.
+def dashboard(image,e,fps,mirror=False,paused=False):
+    h,w = image.shape[:2]
+    scale = min(1100/w,730/h)
+    view = cv.resize(image,None,fx=scale,fy=scale,interpolation=cv.INTER_AREA)
+    if mirror:
+        view = cv.flip(view,1)
+    # After mirroring, so the text stays readable.
+    status_bar(view,e,fps,paused)
+    footer(view,e)
+    return view
 
 
 def debug_view(frame,e,out):

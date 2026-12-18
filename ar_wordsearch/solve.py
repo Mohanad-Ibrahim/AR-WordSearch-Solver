@@ -15,6 +15,11 @@ class Solution:
     quality: float
 
 
+# Academic reference:
+# Not in the supplied labs.
+# Outside the labs: elementary averaging.
+# Assignment: T4 page 5, "Temporal Stability": vote over several frames
+# Purpose: average the 26 scores of every cell, then add a small bonus for the majority.
 def vote(samples):
     """Combine the full 26-letter evidence with a small plurality bonus."""
     scores, raw = map(np.array,zip(*samples))
@@ -23,6 +28,11 @@ def vote(samples):
     return scores.mean(0)-.035*(1-support), raw.mean(0), float(support.max(1).mean())
 
 
+# Academic reference:
+# Lecture 1, lecture1_computer_vision.ipynb
+#   section 3.4, cells 23/24: rotation in steps of 90 degrees
+# Assignment: T3 page 4, "Orientation": decide by the words found, not by confidence alone
+# Purpose: read the page in four rotations and keep the one that contains most words.
 def orient(g, patch, words, cfg=Config()):
     options = []
     for k in range(4):
@@ -40,6 +50,11 @@ def orient(g, patch, words, cfg=Config()):
     return solution,sample
 
 
+# Academic reference:
+# Not in the supplied labs.
+# Outside the labs: engineering rule stated by the assignment.
+# Assignment: T4 page 5, search again only if the letter matrix changed
+# Purpose: turn the votes into final letters.
 def stabilize(solution, samples, words):
     scores, raw, agreement = vote(samples)
     cells = decode(solution.grid,scores,raw)

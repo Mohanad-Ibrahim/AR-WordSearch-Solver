@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>AR Word Search Solver, project report</title>
+<style>
+@page{size:A4;margin:17mm 18mm}
+*{box-sizing:border-box}
+body{font:10.2pt/1.42 Calibri,"Segoe UI",Arial,sans-serif;color:#1b2127;margin:0 auto;max-width:175mm}
+h1{font-size:21pt;line-height:1.15;margin:0 0 2mm}
+h2{font-size:13pt;margin:5mm 0 1.5mm;color:#12614f;break-after:avoid}
+h3{font-size:10.6pt;margin:3mm 0 .8mm;break-after:avoid}
+p{margin:0 0 2mm}ul,ol{margin:0 0 2mm;padding-left:5mm}li{margin:.4mm 0}
+.meta{border-bottom:1.5pt solid #12614f;padding-bottom:3mm;margin-bottom:3mm}
+mark{background:#ffe98a;padding:0 1mm}
+table{border-collapse:collapse;width:100%;margin:1.5mm 0 3mm;font-size:9.3pt;break-inside:avoid}
+th{text-align:left;border-bottom:1pt solid #12614f;padding:1mm 1.5mm}
+td{border-bottom:.4pt solid #c9d0d4;padding:.9mm 1.5mm;vertical-align:top}
+caption{caption-side:top;text-align:left;font-weight:600;padding-bottom:.8mm}
+figure{margin:2mm 0 3mm;break-inside:avoid}figcaption{font-size:8.8pt;color:#4a555d;margin-top:1mm}
+.two{display:flex;gap:6mm;align-items:flex-start}.two>*{flex:1}
+.flow{display:flex;gap:1.5mm;align-items:stretch;font-size:8.8pt;margin:2mm 0}
+.flow div{flex:1;border:.8pt solid #12614f;padding:1.5mm;text-align:center}
+.flow b{display:block}.flow i{align-self:center;font-style:normal;color:#12614f}
+img{max-width:100%;display:block;border:.4pt solid #c9d0d4}
+</style></head><body>
+<div class="meta">
+<h1>AR Word Search Solver</h1>
+<p>Computer Vision, final project. Damascus University, Faculty of Informatics Engineering, Department of Artificial Intelligence</p>
+<p>Team: <mark>name, student number</mark> · <mark>name, student number</mark> · <mark>name, student number</mark> (3 to 5 members)&emsp;Date: <mark>date</mark></p>
+</div>
+
+<h2>1. Task</h2>
+<p>A camera looks at a printed word search puzzle. The program finds the grid, reads the letters, searches for the words of a text file and draws a coloured line over every word. The lines must stay on the paper while it moves. Grid size (8 to 16), position and orientation are unknown. Only classical computer vision is used: Python, OpenCV and NumPy, with no machine learning and no OCR library. The optional parts T6, B1 and B2 were not done.</p>
+
+<h2>2. Method</h2>
+<div class="flow"><div><b>SEARCH</b>find the frame and count the cells</div><i>→</i><div><b>LOCK</b>wait until calm and sharp</div><i>→</i><div><b>READ</b>letters, vote, search words</div><i>→</i><div><b>TRACK</b>follow the page and draw</div><i>⇄</i><div><b>LOST</b>remove the drawing, search again</div></div>
+<h3>Grid detection (T1, T2)</h3>
+<p>A reduced grayscale copy is smoothed with a Gaussian filter and binarised with an adaptive threshold, because light on paper is uneven. Contours are simplified to convex quadrilaterals. A candidate is not accepted because it is large. It must contain a regular letter pattern. The area is flattened with a perspective transform, and the projection profiles of rows and columns give the number of cells. A text page has no regular period in both directions and is refused. Corners are refined to sub-pixel accuracy. A grid is refused if the letters of one corner region are not centred in their cells.</p>
+<h3>Reading and search (T3)</h3>
+<p>Each cell is cut from the full-resolution frame, separated from the paper with Otsu after background normalisation, cleaned with connected components and scaled to a fixed size. It is compared by normalised cross-correlation with 676 letter templates made from 13 common font files. Shape features (number of holes, ink in the lower right part) decide between similar letters such as O/Q, P/R and E/F. The page is read in four rotations, and the rotation with the best word result is kept. Three sharp frames vote. Words are searched in eight directions. In a doubtful cell the second or third candidate may be used, once per word and twice in words of nine or more letters. Such a word is shown with a question mark.</p>
+<h3>Tracking (T4)</h3>
+<p>Reading happens once. Afterwards only the position is followed. Template matching on a small image gives a first guess for fast movement. Pyramidal Lucas–Kanade flow follows corner points, a forward and backward check removes bad points, and RANSAC estimates the homography. The result is then aligned with the stored page, so that errors do not add up. The page content is compared as well: another page, a hand and a blurred view are told apart. If the position is uncertain, the drawing is removed. A known page is found again by its outline or by ORB features.</p>
+<h3>Projection (T5)</h3>
+<p>The lines are drawn once on a flat transparent canvas. The inverse transform places this canvas on each video frame. Cells covered by a hand or pen are cut out of the canvas. A bar inside the video shows state, frame rate, found words in the colour of their lines and missing words in grey.</p>
+
+<div class="two">
+<figure><img src="../../results/example_1.png.dashboard.png" style="height:84mm;width:auto" alt="Solved example page with coloured lines and status bar"><figcaption>Figure 1. Supplied example 1. Eight words found. ROBOT is not in the grid and is grey.</figcaption></figure>
+<figure><img src="../../results/hand.jpg" alt="Tracked synthetic page with a covered area"><figcaption>Figure 2. Synthetic video, simulated hand. No line is drawn on the covered area. The other lines stay in place.</figcaption></figure>
+</div>
+
+<h2>3. Experiments and results</h2>
+<p>Three kinds of material are kept apart: supplied digital pages, synthetic distortion and movement with known truth, and real recordings with a phone camera (DroidCam, 1280 × 720).</p>
+<table><caption>Table 1. Reading</caption>
+<tr><th>Material</th><th>Letters right</th><th>Words found</th><th>False words</th></tr>
+<tr><td>10 supplied grids, 8 × 8 to 16 × 16</td><td>1431 / 1431 (100%)</td><td>114 / 114</td><td>0 of 10 absent words</td></tr>
+<tr><td>The same, template matching without shape features</td><td>1423 / 1431 (99.4%)</td><td>–</td><td>–</td></tr>
+<tr><td>New 13 × 13 puzzle, font not among the templates, digital</td><td>169 / 169</td><td>9 / 9</td><td>0</td></tr>
+<tr><td>63 real photographs, 59 pages read, seven puzzles, single frame</td><td>6980 / 7154 (97.6%)</td><td>604 / 644</td><td>0</td></tr>
+</table>
+<p>The supplied grids were also used during development, so 100% is not a forecast. The photographs are the more realistic figure. The grid size was right on all 59 pages. Another 15 pages in the photographs were not read because of a hand on the frame, blur or a page partly outside the image.</p>
+
+<table><caption>Table 2. Choice of preprocessing (synthetic, one 10 × 10 grid)</caption>
+<tr><th>Question</th><th>Result</th><th>Decision</th></tr>
+<tr><td>Filter under Gaussian noise, PSNR</td><td>none 19.7, Gaussian 20.6, median 23.1, bilateral 22.7 dB. Letters 100% with all</td><td rowspan="2">Gaussian: all letters right in both cases, 0.04 ms. The bilateral filter needs 0.7 ms</td></tr>
+<tr><td>Filter under impulse noise, letters</td><td>none 97%, Gaussian 100%, median 99%, bilateral 96%</td></tr>
+<tr><td>Threshold under uneven light, letters</td><td>Otsu alone 60%, adaptive 100%, Otsu after normalisation 100%</td><td>Adaptive for the frame, normalisation with Otsu for letters</td></tr>
+<tr><td>Motion blur on 36-pixel cells, letters</td><td>3 px 100%, 7 px 82–96%, 11 px 28–57%</td><td>Blurred frames are not read</td></tr>
+</table>
+
+<table><caption>Table 3. Real camera sessions (17 and 18 December 2026, debug window open)</caption>
+<tr><th></th><th>Atlas 8 × 8, 17 Dec</th><th>Atlas 8 × 8, 18 Dec</th><th>Quartz 16 × 16, 18 Dec</th><th>Required</th></tr>
+<tr><td>Median rate</td><td>27.9 FPS</td><td>23.3 FPS</td><td>18.4 FPS</td><td>≥ 15</td></tr>
+<tr><td>New camera images per second</td><td>23.0</td><td>17.2</td><td>12.9</td><td>–</td></tr>
+<tr><td>Full detection while the page is still</td><td>0 of 641 frames</td><td>0 of 494</td><td>0 of 217</td><td>≤ 20%</td></tr>
+<tr><td>Tracked after the first lock</td><td>92%</td><td>85%</td><td>79%</td><td>–</td></tr>
+<tr><td>Letters</td><td>64 / 64</td><td>64 / 64</td><td>225 / 256</td><td>–</td></tr>
+</table>
+<p>The sessions include covering and removing the page on purpose, so the page cannot be tracked all the time. DroidCam repeats images when the connection is slow. The program rate therefore is higher than the number of new images. In 98 frames the page was tracked while at least a quarter of the cells was covered.</p>
+<table><caption>Table 4. Tracking and limits (synthetic, known truth)</caption>
+<tr><th>Measure</th><th>Result</th></tr>
+<tr><td>Still, shift, rotation, tilt, zoom, shake, fast movement, hand, pen</td><td>100% of the frames tracked</td></tr>
+<tr><td>Page leaves and returns / page replaced</td><td>95.2% / 91.2%, old drawing never shown on the new page</td></tr>
+<tr><td>Mean error at the four corners</td><td>1.7 to 2.9 pixels</td></tr>
+<tr><td>Recorded camera path replayed with strong motion blur</td><td>93.5% tracked, 48 short losses, never a wrong place</td></tr>
+<tr><td>Whole program, median</td><td>32.7 FPS</td></tr>
+<tr><td>Smallest safe cell / largest safe tilt</td><td>28 pixels / 60°</td></tr>
+</table>
+
+<h2>4. Error analysis</h2>
+<ul>
+<li><b>Similar shapes.</b> Template matching alone made eight errors on the supplied grids: R read as P (3) or H (2), F as E (2), O as Q (1). The stroke that separates these letters is small compared with the common part. Holes and lower right ink corrected all eight.</li>
+<li><b>Blur on thin fonts.</b> The photographs contain 174 wrong letters, most often L → I (16), G → C (12), E → F (10), D → I (9) and H → I (8). Most come from three moving photographs of the Cedar puzzle, which has a thin serif font. Horizontal blur removes thin strokes and leaves the vertical one, which looks like I. Live, the sharpness check and the vote reduce this.</li>
+<li><b>One wrong corner.</b> In the Quartz session one corner was three quarters of a cell away. The frame line ran through the cells and 31 of 256 letters were wrong, read as J or I. The voting did not help because every frame had the same wrong corner. The failure was reproduced in a test. The new corner check refuses this grid and accepts all 59 correct real ones. <mark>Confirmation with the camera: open</mark></li>
+</ul>
+
+<h2>5. Limits</h2>
+<ul>
+<li>The whole black frame must be visible for the first reading. Cells need about 28 pixels.</li>
+<li>Decorative fonts, handwriting, lowercase and strongly bent paper are not supported.</li>
+<li>After strong blur the drawing is missing for up to two seconds. This is intended: no drawing is better than a wrong one.</li>
+<li>Dim light with a hard shadow can be taken for an object and hides some free letters.</li>
+<li>In the synthetic pen test the thin green outline, not the word lines, crossed the pen at the frame.</li>
+</ul>
+
+<h2>6. Contributions and AI assistance</h2>
+<table><tr><th style="width:34%">Member</th><th>Contribution</th></tr>
+<tr><td><mark>name, number</mark></td><td><mark>to be written by the member</mark></td></tr>
+<tr><td><mark>name, number</mark></td><td><mark>to be written by the member</mark></td></tr>
+<tr><td><mark>name, number</mark></td><td><mark>to be written by the member</mark></td></tr></table>
+<p>Nearly all program code, tests and documents, including the draft of this report, were generated with two AI assistants, Codex and Claude Code. The real camera sessions were recorded by a student. AI_LOG.md lists for every task what was used, kept and rejected. The origin of every technique in the lab notebooks is listed in docs/LECTURE_TRACEABILITY.md.</p>
+</body></html>

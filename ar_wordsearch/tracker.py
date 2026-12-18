@@ -7,6 +7,14 @@ REACH = 56
 DISTANCE = np.float32(np.hypot(*np.mgrid[-REACH:REACH+1,-REACH:REACH+1])/REACH)
 
 
+# Academic reference:
+# Lab 6, CV_Lab6_Feature_Detection_and_Matching.ipynb
+#   section 1, cell 8: corners are good features
+# Lab 6, CV_Lab6_Feature_Detection_and_Matching.ipynb
+#   section 2, cell 14: gradient matrix and corner score
+# Outside the labs: goodFeaturesToTrack (Shi and Tomasi, 1994), a variant of the Harris score.
+# Assignment: T4 page 5, points for optical flow
+# Purpose: choose points that can be followed in both directions.
 def points_in(g,q,limit=180):
     """Corners inside a quadrilateral. Only its bounding box is searched."""
     x,y,w,h = cv.boundingRect(np.float32(q))
@@ -20,6 +28,13 @@ def points_in(g,q,limit=180):
     return pts.reshape(-1,2)+np.float32([x1,y1]) if pts is not None else np.empty((0,2),np.float32)
 
 
+# Academic reference:
+# Lab 4, CV_Lab4_Skeleton_and_Frequency_Filters.ipynb
+#   section 2.2 and 2.3, cells 17/23: low-pass and high-pass filtering
+# Lab 6, CV_Lab6_Feature_Detection_and_Matching.ipynb
+#   section 3, cell 28: difference of Gaussians inside SIFT
+# Assignment: T4 page 5, tracking under fast movement
+# Purpose: a band-pass image: no fine strokes, no large flat shapes, only the layout of letters.
 def shrink(g):
     """Reduced frame without fine strokes and without large flat shapes.
 
@@ -31,6 +46,11 @@ def shrink(g):
     return cv.GaussianBlur(small,(0,0),3)-cv.GaussianBlur(small,(0,0),9)
 
 
+# Academic reference:
+# Lab 6, CV_Lab6_Feature_Detection_and_Matching.ipynb
+#   section 6, cells 71/72: matchTemplate, TM_CCOEFF_NORMED, minMaxLoc
+# Assignment: T4 page 5, tracking under fast movement
+# Purpose: a first guess of the page movement, which optical flow then refines.
 def coarse_shifts(before,after,q):
     """Likely whole-page displacements between two reduced frames and the best score.
 
@@ -67,6 +87,12 @@ def visible_area(q,shape):
 LK = dict(winSize=(21,21),criteria=(cv.TERM_CRITERIA_COUNT | cv.TERM_CRITERIA_EPS,14,.03))
 
 
+# Academic reference:
+# Lab 6, CV_Lab6_Feature_Detection_and_Matching.ipynb
+#   section 7, cells 85/86: findHomography with RANSAC
+# Outside the labs: Lucas-Kanade optical flow, named by the assignment.
+# Assignment: T4 page 5, Lucas-Kanade with findHomography and RANSAC
+# Purpose: align the stored page with the current one, so small errors cannot add up over time.
 def register(reference,current,old=None,reach=10):
     """Homography from a stored rectified page to a roughly aligned view of it.
 
@@ -92,6 +118,15 @@ def register(reference,current,old=None,reach=10):
     return H
 
 
+# Academic reference:
+# Lab 6, CV_Lab6_Feature_Detection_and_Matching.ipynb
+#   section 7, cells 85/86: findHomography with RANSAC, inliers and outliers
+# Lab 5, CV_Lab5_Interpolation_Pyramids_Contours_and_Hough.ipynb
+#   section 3, cell 19: image pyramids
+# Outside the labs: pyramidal Lucas-Kanade (Lucas and Kanade, 1981; Bouguet, 2000), named by the
+#   assignment. Forward-backward check (Kalal et al., 2010).
+# Assignment: T4 page 5, Lucas-Kanade with findHomography and RANSAC, reprojection error
+# Purpose: follow the page without detecting or reading it again.
 class Tracker:
     """Fit the current frame to fixed page coordinates.
 
@@ -185,6 +220,7 @@ class Tracker:
         anchors,points = self.anchors[pick],self.points[pick]
         params = dict(maxLevel=3,flags=cv.OPTFLOW_USE_INITIAL_FLOW,**LK)
         nxt,ok,_ = cv.calcOpticalFlowPyrLK(self.prev,g,points,points+shift,**params)
+        # Forward-backward check: a point that does not return to its start was lost.
         back,valid,_ = cv.calcOpticalFlowPyrLK(g,self.prev,nxt,nxt-shift,**params)
         nxt = nxt.reshape(-1,2)
         fb = np.linalg.norm(points-back.reshape(-1,2),axis=1)
