@@ -30,7 +30,7 @@ conda activate ocr311
 | Webcam | `python -m ar_wordsearch --source 0 --words words.txt` |
 | Phone with DroidCam | `droidcam.cmd` |
 
-In PowerShell write `.\\droidcam.cmd` and `.\\run.cmd`.
+In PowerShell write `.\droidcam.cmd` and `.\run.cmd`.
 
 `run.cmd` activates `ocr311` by itself and accepts the same options, so `run.cmd --source 0 --words words.txt` also works in a normal terminal or by double click.
 
