@@ -175,7 +175,7 @@ The main rule: **better no drawing than a wrong one.**
 
 ## 10. Where the time goes
 
-Median per stage in the three latest camera sessions (Intel i5-10500H, debug window open):
+Median per stage in the three camera sessions of 17 and 18 December (Intel i5-10500H, debug window open):
 
 | Stage | Runs | ms (median / 95%) |
 |---|---|---|

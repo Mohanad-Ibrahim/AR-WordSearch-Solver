@@ -50,12 +50,13 @@ img{max-width:100%;display:block;border:.4pt solid #c9d0d4}
 <p>Three kinds of material are kept apart: supplied digital pages, synthetic distortion and movement with known truth, and real recordings with a phone camera (DroidCam, 1280 × 720).</p>
 <table><caption>Table 1. Reading</caption>
 <tr><th>Material</th><th>Letters right</th><th>Words found</th><th>False words</th></tr>
-<tr><td>10 supplied grids, 8 × 8 to 16 × 16</td><td>1431 / 1431 (100%)</td><td>114 / 114</td><td>0 of 10 absent words</td></tr>
-<tr><td>The same, template matching without shape features</td><td>1423 / 1431 (99.4%)</td><td>–</td><td>–</td></tr>
-<tr><td>New 13 × 13 puzzle, font not among the templates, digital</td><td>169 / 169</td><td>9 / 9</td><td>0</td></tr>
-<tr><td>63 real photographs, 59 pages read, seven puzzles, single frame</td><td>6980 / 7154 (97.6%)</td><td>604 / 644</td><td>0</td></tr>
+<tr><td>10 supplied grids, 8 × 8 to 16 × 16</td><td style="white-space:nowrap">1431 / 1431 (100%)</td><td style="white-space:nowrap">114 / 114</td><td>0 of 10 absent words</td></tr>
+<tr><td>The same, template matching without shape features</td><td style="white-space:nowrap">1423 / 1431 (99.4%)</td><td>–</td><td>–</td></tr>
+<tr><td>New 13 × 13 puzzle, font not among the templates, digital</td><td style="white-space:nowrap">169 / 169</td><td style="white-space:nowrap">9 / 9</td><td>0</td></tr>
+<tr><td>48 new random puzzles, fonts not among the templates, synthetic</td><td style="white-space:nowrap">6719 / 6775 (99.2%)</td><td style="white-space:nowrap">301 / 310</td><td>0 of 113 absent words</td></tr>
+<tr><td>67 real photographs, 63 of 78 pages read, seven puzzles, single frame</td><td style="white-space:nowrap">7620 / 7794 (97.8%)</td><td style="white-space:nowrap">656 / 696</td><td>0</td></tr>
 </table>
-<p>The supplied grids were also used during development, so 100% is not a forecast. The photographs are the more realistic figure. The grid size was right on all 59 pages. Another 15 pages in the photographs were not read because of a hand on the frame, blur or a page partly outside the image.</p>
+<p>The supplied grids were also used during development, so 100% is not a forecast. The photographs are the more realistic figure. The grid size was right on all 63 pages that were read. The other 15 pages were not read because of a hand on the frame, blur or a page partly outside the image.</p>
 
 <table><caption>Table 2. Choice of preprocessing (synthetic, one 10 × 10 grid)</caption>
 <tr><th>Question</th><th>Result</th><th>Decision</th></tr>
@@ -65,22 +66,25 @@ img{max-width:100%;display:block;border:.4pt solid #c9d0d4}
 <tr><td>Motion blur on 36-pixel cells, letters</td><td>3 px 100%, 7 px 82–96%, 11 px 28–57%</td><td>Blurred frames are not read</td></tr>
 </table>
 
-<table><caption>Table 3. Real camera sessions (17 and 18 December 2026, debug window open)</caption>
-<tr><th></th><th>Atlas 8 × 8, 17 Dec</th><th>Atlas 8 × 8, 18 Dec</th><th>Quartz 16 × 16, 18 Dec</th><th>Required</th></tr>
-<tr><td>Median rate</td><td>27.9 FPS</td><td>23.3 FPS</td><td>18.4 FPS</td><td>≥ 15</td></tr>
-<tr><td>New camera images per second</td><td>23.0</td><td>17.2</td><td>12.9</td><td>–</td></tr>
-<tr><td>Full detection while the page is still</td><td>0 of 641 frames</td><td>0 of 494</td><td>0 of 217</td><td>≤ 20%</td></tr>
-<tr><td>Tracked after the first lock</td><td>92%</td><td>85%</td><td>79%</td><td>–</td></tr>
-<tr><td>Letters</td><td>64 / 64</td><td>64 / 64</td><td>225 / 256</td><td>–</td></tr>
+<table><caption>Table 3. Real camera sessions (17 to 21 December 2026, always with the debug window open)</caption>
+<tr><th>Date</th><th>Puzzle</th><th>Median FPS</th><th>Tracked after first lock</th><th>Full detection, still page</th><th>Losses / back in 2&nbsp;s</th><th>Letters</th></tr>
+<tr><td>17 Dec</td><td>Atlas 8 × 8</td><td>27.9</td><td>92%</td><td>0 of 641</td><td>–</td><td style="white-space:nowrap">64 / 64</td></tr>
+<tr><td>18 Dec</td><td>Atlas 8 × 8</td><td>23.3</td><td>85%</td><td>0 of 494</td><td style="white-space:nowrap">7 / 5</td><td style="white-space:nowrap">64 / 64</td></tr>
+<tr><td>18 Dec</td><td>Quartz 16 × 16</td><td>18.4</td><td>79%</td><td>0 of 217</td><td style="white-space:nowrap">13 / 11</td><td style="white-space:nowrap"><b>225 / 256</b></td></tr>
+<tr><td>19 Dec</td><td>Atlas 8 × 8</td><td>17.8</td><td>94%</td><td>0 of 214</td><td style="white-space:nowrap">4 / 4</td><td style="white-space:nowrap">64 / 64</td></tr>
+<tr><td>19 Dec</td><td>Quartz 16 × 16</td><td><b>13.9</b></td><td>84%</td><td>0 of 174</td><td style="white-space:nowrap">8 / 6</td><td style="white-space:nowrap">256 / 256</td></tr>
+<tr><td>21 Dec</td><td>Quartz, Atlas, Quartz</td><td>19.4 *</td><td>35%</td><td>0 of 470</td><td style="white-space:nowrap">16 / 12</td><td>all right</td></tr>
+<tr><td>21 Dec</td><td>Atlas 8 × 8</td><td>19.0 *</td><td>16%</td><td>0 of 131</td><td style="white-space:nowrap">9 / 7</td><td style="white-space:nowrap">64 / 64</td></tr>
+<tr><td><i>Required</i></td><td></td><td>≥ 15</td><td></td><td>≤ 20%</td><td></td><td></td></tr>
 </table>
-<p>The sessions include covering and removing the page on purpose, so the page cannot be tracked all the time. DroidCam repeats images when the connection is slow. The program rate therefore is higher than the number of new images. In 98 frames the page was tracked while at least a quarter of the cells was covered.</p>
+<p>* Only frames in which the page was tracked. <b>One session did not reach 15 FPS.</b> The cause is not known. Two days later the same puzzle ran at 19.4 FPS. The last session has a low share because the camera picture turned black after about 100 seconds. Its overall median, with the black images, was only 11.8 FPS. The debug window costs much time: on a video file the program reached 20 to 21 FPS with its normal window and 13 FPS with the debug window. The live rate without the debug window has not been measured yet. The sessions include covering and removing the page on purpose, so it cannot be tracked all the time. In the six sessions with loss records 45 of 57 losses ended within two seconds. In at least 138 frames the page was tracked while a quarter or more of the cells was covered. Not yet tested with the camera: a continuous full turn, a pen, a text page and the new 13 × 13 puzzle.</p>
 <table><caption>Table 4. Tracking and limits (synthetic, known truth)</caption>
 <tr><th>Measure</th><th>Result</th></tr>
 <tr><td>Still, shift, rotation, tilt, zoom, shake, fast movement, hand, pen</td><td>100% of the frames tracked</td></tr>
 <tr><td>Page leaves and returns / page replaced</td><td>95.2% / 91.2%, old drawing never shown on the new page</td></tr>
 <tr><td>Mean error at the four corners</td><td>1.7 to 2.9 pixels</td></tr>
 <tr><td>Recorded camera path replayed with strong motion blur</td><td>93.5% tracked, 48 short losses, never a wrong place</td></tr>
-<tr><td>Whole program, median</td><td>32.7 FPS</td></tr>
+<tr><td>Whole program without a window, median</td><td>36.5 FPS</td></tr>
 <tr><td>Smallest safe cell / largest safe tilt</td><td>28 pixels / 60°</td></tr>
 </table>
 
@@ -88,7 +92,7 @@ img{max-width:100%;display:block;border:.4pt solid #c9d0d4}
 <ul>
 <li><b>Similar shapes.</b> Template matching alone made eight errors on the supplied grids: R read as P (3) or H (2), F as E (2), O as Q (1). The stroke that separates these letters is small compared with the common part. Holes and lower right ink corrected all eight.</li>
 <li><b>Blur on thin fonts.</b> The photographs contain 174 wrong letters, most often L → I (16), G → C (12), E → F (10), D → I (9) and H → I (8). Most come from three moving photographs of the Cedar puzzle, which has a thin serif font. Horizontal blur removes thin strokes and leaves the vertical one, which looks like I. Live, the sharpness check and the vote reduce this.</li>
-<li><b>One wrong corner.</b> In the Quartz session one corner was three quarters of a cell away. The frame line ran through the cells and 31 of 256 letters were wrong, read as J or I. The voting did not help because every frame had the same wrong corner. The failure was reproduced in a test. The new corner check refuses this grid and accepts all 59 correct real ones. <mark>Confirmation with the camera: open</mark></li>
+<li><b>One wrong corner.</b> In the Quartz session one corner was three quarters of a cell away. The frame line ran through the cells and 31 of 256 letters were wrong, read as J or I. The voting did not help because every frame had the same wrong corner. The failure was reproduced in a test. The new corner check refuses this grid and accepts all 59 correct real ones recorded until then. On 19 and 21 December the puzzle was read three times with the camera, each time 256 of 256 letters.</li>
 </ul>
 
 <h2>5. Limits</h2>
@@ -97,7 +101,7 @@ img{max-width:100%;display:block;border:.4pt solid #c9d0d4}
 <li>Decorative fonts, handwriting, lowercase and strongly bent paper are not supported.</li>
 <li>After strong blur the drawing is missing for up to two seconds. This is intended: no drawing is better than a wrong one.</li>
 <li>Dim light with a hard shadow can be taken for an object and hides some free letters.</li>
-<li>In the synthetic pen test the thin green outline, not the word lines, crossed the pen at the frame.</li>
+<li>In the synthetic tests the thin green outline, not the word lines, crossed the pen and the hand at the frame.</li>
 </ul>
 
 <h2>6. Contributions and AI assistance</h2>

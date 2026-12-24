@@ -1,10 +1,10 @@
 # Handoff: AR Word Search Solver
 
-State: 18 December 2026. For the next person or AI assistant who works on the project.
+State: 24 December 2026. For the next person or AI assistant who works on the project.
 
 ## Status
 
-Software development is **complete**. Do not add features. Open: the final physical session, the demo video and the team data in the report. See [FINAL_PROJECT_STATUS.md](docs/FINAL_PROJECT_STATUS.md) and [SUBMISSION.md](docs/SUBMISSION.md).
+Software development is **complete and frozen at commit `b2c35ac`**. Do not add features or change `ar_wordsearch/`. The project is now in the study and defense phase. Open: the physical session without the debug window, the demo video and the team data in the report. See [FINAL_PROJECT_STATUS.md](docs/FINAL_PROJECT_STATUS.md), [PHYSICAL_TEST_CHECKLIST.md](docs/PHYSICAL_TEST_CHECKLIST.md) and [SUBMISSION.md](docs/SUBMISSION.md). To learn the project: [STUDY_BOOK_AR.html](docs/STUDY_BOOK_AR.html).
 
 ## Rules
 
@@ -24,10 +24,10 @@ Read [AGENTS.md](AGENTS.md). In short:
 cd /d C:\Users\mohnd\Desktop\lectures\AR-WordSearch-Solver
 conda activate ocr311
 python -m unittest discover -v
-droidcam.cmd
+run.cmd --source 0 --backend msmf --words words.txt
 ```
 
-The DroidCam route is camera 0, `msmf`, 1280 × 720. It works. Do not change it.
+The DroidCam route is camera 0, `msmf`, 1280 × 720. It works. Do not change it. `droidcam.cmd` takes the same route with the debug window and a private log.
 
 ## How it works in six lines
 
@@ -45,7 +45,7 @@ Details: [ARCHITECTURE.md](docs/ARCHITECTURE.md), [ALGORITHMS.md](docs/ALGORITHM
 | Place | Why it is as it is |
 |---|---|
 | `tracker.py`, coarse search before optical flow | Without it fast movement is lost. Without its band-pass filter zoom and rotation get worse. |
-| `tracker.py`, `Reference.view` | Separates "other page", "covered" and "unclear". A milder rule draws on wrong pages. |
+| `occlusion.py`, `Reference.view` | Separates "other page", "covered" and "unclear". A milder rule draws on wrong pages. |
 | `detector.py`, `centred` | Refuses grids with one wrong corner. `snap` returning nothing is not a reason to refuse: many correct pages do that. |
 | `live.py` | A failed write must never stop the program. |
 | Source comments "Academic reference" | `tests/test_references.py` compares them with the notebooks. |
@@ -56,4 +56,4 @@ Run the full suite, then the experiments of the changed part, listed in [TESTING
 
 ## Known limits
 
-Section "Known limits" in [README.md](README.md) and section 9 in [TESTING.md](docs/TESTING.md).
+Section "Known limits" in [README.md](README.md) and sections 5, 7 and 8 in [TESTING.md](docs/TESTING.md).

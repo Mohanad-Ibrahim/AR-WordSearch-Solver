@@ -104,7 +104,7 @@ A text search of all 314 cells found none of the following names. Where the assi
 
 ## Compliance result
 
-* Runtime imports are the Python standard library, `cv2` and `numpy`. `experiments/templates.py`, `experiments/unseen.py` and some tests also use Pillow to render fonts. The application does not.
+* Runtime imports are the Python standard library, `cv2` and `numpy`. `experiments/templates.py`, `experiments/unseen.py` and some tests also use Pillow to render fonts. The application does not, so Pillow is listed only in `requirements-dev.txt`.
 * No neural network, no trained classifier (kNN, SVM), no pre-trained model, no OCR engine and no `cv.dnn` or `cv.ml` call.
 * `assets/templates/fonts.npz` holds 676 rendered letter images (13 Windows font files, 2 sizes). The assignment asks for exactly that (T3 p.4: templates A–Z in at least four fonts). Nothing is trained on it.
 * No puzzle name, answer or key occurs in the package. The answer keys are read only by `experiments/truth.py` and `experiments/snapshots.py`.

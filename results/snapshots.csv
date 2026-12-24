@@ -73,3 +73,7 @@ capture,session,time,grid,puzzle,detected,dimension,accuracy,letters,correct,tp,
 0000150_baseline,1797538557162407300,2026-12-17 23:16,1,puzzle_a_atlas,True,True,1.0,64,64,8,0,0
 0001010_baseline,1797622298055351300,2026-12-18 22:32,1,puzzle_a_atlas,True,True,0.984375,64,63,8,0,0
 0000293_baseline,1797622437783231700,2026-12-18 22:34,1,puzzle_d_quartz,True,True,1.0,256,256,18,0,0
+0000011_baseline,1797688713589398300,2026-12-19 16:58,1,puzzle_a_atlas,True,True,1.0,64,64,8,0,0
+0000051_baseline,1797688784215484500,2026-12-19 16:59,1,puzzle_d_quartz,True,True,1.0,256,256,18,0,0
+0000975_baseline,1797850559930576200,2026-12-21 13:56,1,puzzle_d_quartz,True,True,1.0,256,256,18,0,0
+0000414_baseline,1797864034231723600,2026-12-21 17:40,1,puzzle_a_atlas,True,True,1.0,64,64,8,0,0

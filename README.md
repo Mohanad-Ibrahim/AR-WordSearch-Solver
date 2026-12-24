@@ -11,7 +11,9 @@ Computer Vision course project, Damascus University. Classical methods only: Pyt
 * Windows, Python 3.11, a webcam or a phone with DroidCam
 * `numpy==2.4.6`, `opencv-python==5.0.0.93` ([requirements.txt](requirements.txt))
 
-On the project computer the Conda environment `ocr311` already contains everything. On another computer: `pip install -r requirements.txt`. Pillow and the Windows fonts are needed only for some tests and experiments, not for the program.
+On the project computer the Conda environment `ocr311` already contains everything. On another computer: `pip install -r requirements.txt`. This is enough for the program.
+
+The **tests and experiments** also need Pillow and the Windows fonts: `pip install -r requirements-dev.txt` ([requirements-dev.txt](requirements-dev.txt)). Without Pillow only the three tests of `test_references.py` can start.
 
 ## 2. Start
 
@@ -28,13 +30,14 @@ conda activate ocr311
 | Folder of images (Space = next) | `python -m ar_wordsearch --source assets/examples --words words.txt` |
 | Video file | `python -m ar_wordsearch --source results/motion.avi --words assets/motion_words.txt` |
 | Webcam | `python -m ar_wordsearch --source 0 --words words.txt` |
-| Phone with DroidCam | `droidcam.cmd` |
+| Phone with DroidCam | `run.cmd --source 0 --backend msmf --words words.txt` |
+| Phone with DroidCam, debug window and private log | `droidcam.cmd` |
 
 In PowerShell write `.\droidcam.cmd` and `.\run.cmd`.
 
 `run.cmd` activates `ocr311` by itself and accepts the same options, so `run.cmd --source 0 --words words.txt` also works in a normal terminal or by double click.
 
-**DroidCam.** Start DroidCam on the phone and on the computer first. Then run `droidcam.cmd`. It uses camera 0, the Media Foundation driver (`msmf`) and 1280 × 720, opens the debug window and saves a private log. By default it loads the Atlas words.
+**DroidCam.** Start DroidCam on the phone and on the computer first. For a demonstration use the `run.cmd` line above: camera 0, the Media Foundation driver (`msmf`), 1280 × 720. `droidcam.cmd` uses the same camera but always opens the debug window, which costs speed, and saves a private log. By default it loads the Atlas words.
 
 ## 3. A new puzzle
 
@@ -43,7 +46,7 @@ In PowerShell write `.\droidcam.cmd` and `.\run.cmd`.
 3. Start:
 
 ```bat
-droidcam.cmd --words my_words.txt
+run.cmd --source 0 --backend msmf --words my_words.txt
 python -m ar_wordsearch --source 0 --words my_words.txt
 ```
 
@@ -106,8 +109,10 @@ docs/            documentation
 | [FUNCTION_REFERENCE.md](docs/FUNCTION_REFERENCE.md) | Important functions |
 | [LECTURE_TRACEABILITY.md](docs/LECTURE_TRACEABILITY.md) | Source of every technique in the labs and the assignment |
 | [TESTING.md](docs/TESTING.md) | Tests, results, failures |
-| [DISCUSSION_GUIDE_AR.md](docs/DISCUSSION_GUIDE_AR.md), [STUDY_ROADMAP_AR.md](docs/STUDY_ROADMAP_AR.md) | Arabic study guide and lesson plan |
-| [SUBMISSION.md](docs/SUBMISSION.md) | Physical session, video script, deliverables |
+| [STUDY_BOOK_AR.html](docs/STUDY_BOOK_AR.html) | **Arabic study book**: the whole project from the beginning, examples, figures, defense questions. Open it in a browser |
+| [DISCUSSION_GUIDE_AR.md](docs/DISCUSSION_GUIDE_AR.md), [STUDY_ROADMAP_AR.md](docs/STUDY_ROADMAP_AR.md) | Short Arabic guide and lesson plan |
+| [PHYSICAL_TEST_CHECKLIST.md](docs/PHYSICAL_TEST_CHECKLIST.md) | Final camera test with exact commands |
+| [SUBMISSION.md](docs/SUBMISSION.md) | Video script, deliverables |
 | [AI_LOG.md](AI_LOG.md) | AI assistance |
 
 ## 7. Problems and solutions

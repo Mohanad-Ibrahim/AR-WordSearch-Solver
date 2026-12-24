@@ -1,0 +1,3 @@
+# Only for the tests and experiments. The program itself needs requirements.txt alone.
+-r requirements.txt
+pillow==13.0.0
