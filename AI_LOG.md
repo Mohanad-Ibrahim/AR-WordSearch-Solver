@@ -104,7 +104,7 @@ No manual authorship of particular source code is claimed. The contributions of 
 | Physical-camera photographs | Reading under real conditions | 7620 of 7794 letters (97.8%) on 63 pages. 15 further pages were not read |
 | Physical-camera sessions | Live tracking and speed | Median 13.8 to 27.9 FPS while tracking, with the debug window open |
 
-Complete results and failure cases are in [TESTING.md](docs/TESTING.md). The status of every requirement is in [FINAL_PROJECT_STATUS.md](docs/FINAL_PROJECT_STATUS.md).
+Complete results and failure cases are in [TESTING.md](docs/TESTING.md).
 
 ## 8. Limitations and Individual Defense
 

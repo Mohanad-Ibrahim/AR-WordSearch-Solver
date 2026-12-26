@@ -1,14 +1,29 @@
+# Python
 __pycache__/
 *.pyc
+
+# Temporary files, caches and packages
 tmp/
-# Private: real camera frames and telemetry show people and rooms
+/*.zip
+
+# Private: camera frames and session logs show people and rooms
 snapshots/
 results/captures/
 results/live_camera/
 results/live.jsonl
-# Unchanged course material, kept on disk only
+
+# Course notebooks
 lectures/
-# Editor and local secrets
+
+# Images and video written again by the experiments
+results/*.avi
+results/*.jpg
+!results/hand.jpg
+results/comparison.png
+results/example_?_solution.*
+results/playback.jsonl
+
+# Editor files and secrets
 .vscode/
 .claude/
 .env

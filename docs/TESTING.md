@@ -20,7 +20,7 @@ python -m unittest discover -v
 
 73 tests, about two minutes. They use real pixels, real files and the real engine.
 
-The tests need Pillow and the Windows fonts, the program does not. On a new computer: `pip install -r requirements-dev.txt`. Without Pillow five of the six test files stop at the import and only `test_references.py` (3 tests) runs. Its notebook checks are skipped when the course notebooks in `lectures/` are missing. They are not in Git and not in the shared archive.
+The tests need Pillow and the Windows fonts, the program does not. On a new computer: `pip install -r requirements-dev.txt`. Without Pillow five of the six test files stop at the import and only `test_references.py` (3 tests) runs. Its notebook checks are skipped when the course notebooks in `lectures/` are missing. They are not part of the repository.
 
 | File | Tests | What it protects |
 |---|---|---|
@@ -285,4 +285,4 @@ All seven sessions together: **0 full detections in 2341 still frames**, and at 
 * Lamp and shadow while tracking
 * The exact command of the assignment, without `--backend msmf`
 
-Confirmed since 18 December: the corner check, replacement of a puzzle, the status bar and the stage times on the picture. The steps for the rest are in [PHYSICAL_TEST_CHECKLIST.md](PHYSICAL_TEST_CHECKLIST.md).
+Confirmed since 18 December: the corner check, replacement of a puzzle, the status bar and the stage times on the picture.

@@ -20,7 +20,7 @@ The **tests and experiments** also need Pillow and the Windows fonts: `pip insta
 Open **Anaconda Prompt** or **Miniconda Prompt** in the project folder:
 
 ```bat
-cd /d C:\Users\mohnd\Desktop\lectures\AR-WordSearch-Solver
+cd /d <folder of this project>
 conda activate ocr311
 ```
 
@@ -28,7 +28,7 @@ conda activate ocr311
 |---|---|
 | Single image | `python -m ar_wordsearch --source assets/examples/example_1.png --words words.txt` |
 | Folder of images (Space = next) | `python -m ar_wordsearch --source assets/examples --words words.txt` |
-| Video file | `python -m ar_wordsearch --source results/motion.avi --words assets/motion_words.txt` |
+| Video file | `python -m ar_wordsearch --source results/motion.avi --words assets/motion_words.txt` (create the test video first: `python -m experiments.video`) |
 | Webcam | `python -m ar_wordsearch --source 0 --words words.txt` |
 | Phone with DroidCam | `run.cmd --source 0 --backend msmf --words words.txt` |
 | Phone with DroidCam, debug window and private log | `droidcam.cmd` |
@@ -103,16 +103,12 @@ docs/            documentation
 
 | Document | Content |
 |---|---|
-| [FINAL_PROJECT_STATUS.md](docs/FINAL_PROJECT_STATUS.md) | Every requirement, evidence, open tasks |
 | [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Modules, states, data flow |
 | [ALGORITHMS.md](docs/ALGORITHMS.md) | How each algorithm works |
 | [FUNCTION_REFERENCE.md](docs/FUNCTION_REFERENCE.md) | Important functions |
 | [LECTURE_TRACEABILITY.md](docs/LECTURE_TRACEABILITY.md) | Source of every technique in the labs and the assignment |
 | [TESTING.md](docs/TESTING.md) | Tests, results, failures |
-| [STUDY_BOOK_AR.html](docs/STUDY_BOOK_AR.html) | **Arabic study book**: the whole project from the beginning, examples, figures, defense questions. Open it in a browser |
-| [DISCUSSION_GUIDE_AR.md](docs/DISCUSSION_GUIDE_AR.md), [STUDY_ROADMAP_AR.md](docs/STUDY_ROADMAP_AR.md) | Short Arabic guide and lesson plan |
-| [PHYSICAL_TEST_CHECKLIST.md](docs/PHYSICAL_TEST_CHECKLIST.md) | Final camera test with exact commands |
-| [SUBMISSION.md](docs/SUBMISSION.md) | Video script, deliverables |
+| [report.pdf](docs/report/report.pdf) | Project report |
 | [AI_LOG.md](AI_LOG.md) | AI assistance |
 
 ## 7. Problems and solutions

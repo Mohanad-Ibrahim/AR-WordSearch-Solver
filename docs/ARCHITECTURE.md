@@ -154,7 +154,7 @@ experiments/        measurements, never imported by the application
 tests/              unit and integration tests
 results/            measured results (CSV, JSON, images). live_camera/ is private
 docs/               documentation
-lectures/, references/   unchanged course material
+references/         assignment, official examples, puzzle pages and answer key
 ```
 
 ## 9. Errors and recovery
