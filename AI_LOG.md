@@ -1,96 +1,117 @@
-# AI Log
+# AI Assistance Disclosure
 
-The assignment (page 8) asks this file to document **for every task: what help was used, what was accepted and what was rejected**. Page 3 allows AI coding assistants if they are documented and if the team understands everything it submits.
+**Project:** AR Word Search Solver, Computer Vision course project, Damascus University
 
-## 1. Summary
+## 1. Purpose and AI Usage Overview
 
-| Question | Answer |
+The assignment permits AI coding assistants on two conditions: their use is documented, and the team understands everything it submits (page 3). It also asks for a record, for every task, of the assistance used and of what was accepted and rejected (page 8). This document is that record.
+
+| Assistant | Role in the project |
 |---|---|
-| Which assistants? | **Codex** (OpenAI) for the first version. **Claude Code** (Anthropic, Claude Opus 5.5 and 5.6) from 17 December 2026 on |
-| How much was made with AI? | Nearly all code, tests and documents. We do not claim that a student wrote a certain part of the code |
-| Is there AI inside the program? | **No.** The program uses only Python, OpenCV and NumPy. No machine learning, no trained model, no OCR |
-| What did the student do? | Chose the priorities, approved or refused proposals, printed the puzzles, supplied the word lists, recorded the camera sessions from 16 to 21 December, reported what failed |
-| What did the other members do? | **To be written by each member** in section 6 of the report |
+| **ChatGPT** | Learning, analysis of the assignment, comparison of approaches, planning, design of test puzzles |
+| **OpenAI Codex** | Initial implementation, architecture, tests, experiments and documentation |
+| **Claude Code** | Review, analysis of camera failures, tracking and robustness, further tests, compliance audit, final documentation and study material |
 
-In the tables, **Accepted** means: it is in the final project. **Rejected** means: it was proposed or tried and then dropped, changed or left out. Most rejections come from a test or a measurement. Decisions of the student are marked as such.
+**AI coding assistants generated most of the implementation, tests and documentation.** The student directed the work, made the project decisions and carried out the physical experiments (section 6).
 
-## 2. Plan and decisions
+AI was used to develop the application. It is not part of the application, which runs on classical computer vision only.
 
-| When | Plan | Decision of the student |
+## 2. Learning, Requirements Analysis and Project Planning
+
+The project began with study and planning, not with code. Before implementation, the student worked extensively with ChatGPT to:
+
+* review the lectures and lab notebooks, including the mathematics and the pixel-level operations behind the algorithms;
+* analyse the mandatory requirements and restrictions of the assignment;
+* compare approaches to grid detection, perspective correction, letter recognition, word search, tracking and AR projection;
+* identify suitable classical techniques;
+* develop an implementation plan organised around T1–T5;
+* design printable puzzles with different grid sizes, difficulty levels, word lists and reference solutions;
+* prepare the implementation instructions for Codex.
+
+These discussions continued during and after development, to understand the results and to prepare for the defense.
+
+## 3. Implementation and Improvement Workflow
+
+| Stage | Purpose | Main result |
 |---|---|---|
-| Before 17 Dec | Build T1 to T5 with Codex | T6, B1 and B2 are optional and are left out |
-| 17 Dec | Claude Code reads and checks the existing project | Improve it, do not rebuild it. Keep the word lists. Use local Git, without private camera pictures |
-| 17 Dec | Next step after the check | **Stable tracking comes first.** In real use a small movement made the drawing disappear |
-| 17 Dec, evening | First tracking revision, then a camera session | Continue with stabilization. Do not simply lower the limits: a wrong drawing is unacceptable |
-| 18 Dec | Compare every requirement with the assignment text and fill the gaps | No endless optimization, no additional features |
-| 24 Dec | Final audit | **Program frozen** (commit `b2c35ac`). Keep the six additional classical techniques. Correct the documents, then study |
+| Study and planning | Understand the problem and choose methods | Plan for T1–T5, test puzzles |
+| Initial implementation (Codex) | Build a complete pipeline from the plan | Working application, first tests and experiments |
+| Physical experiments (student) | Use the application with a phone camera and printed pages | Practical failures that the first tests had not shown |
+| Review and improvement (Claude Code) | Find the causes in recorded sessions, compare solutions | More stable tracking, recovery and corner validation |
+| Audit and documentation (Claude Code) | Compare the project with every requirement | Compliance record, report draft, study material |
 
-## 3. Log for every task
+Experiments and improvement formed a loop: a failure was observed, its cause was investigated, a change was proposed, and the change was kept only if tests and measurements supported it.
 
-### T1 Video pipeline and preprocessing
+## 4. AI Assistance by Project Task (T1–T5)
 
-| Help used | Accepted | Rejected or changed |
+ChatGPT supported the understanding and planning of the tasks as described in section 2. The table lists the implementation assistance. Section 5 gives the accepted and rejected approaches for the same tasks.
+
+| Task | Codex | Claude Code |
 |---|---|---|
-| **Codex:** one class for camera, video and images, main loop, keys, filters, comparison experiments | `VideoSource`, the loop with frame rate and keys, Gaussian filter, adaptive threshold for the frame, Otsu after background normalization for letters | Running all filters one after another. The bilateral filter as default: 0.7 ms against 0.04 ms and no better reading. Otsu alone: only 60% of the letters under uneven light |
-| **Claude Code:** time of every stage, DroidCam, session log, scoring of the photographs | Stage times on the picture. A repeated camera image is recognized and not calculated again. A failed log entry never stops the program | First version of the frame counter: it also counted refreshes of a still image |
+| **T1** Video Pipeline and Preprocessing | Common input class for camera, video and images, main loop, controls, session logging, filter and threshold comparison | Time of each stage on the frame, handling of repeated camera images and of logging errors |
+| **T2** Grid Detection and Perspective Transform | Contour detection, grid validation, counting of rows and columns, homography, cell coordinates | More tolerant frame detection, corners from complete frame sides, corner validation |
+| **T3** Letter Recognition and Word Search | Letter templates, normalized cross-correlation, shape features, orientation, eight-direction and tolerant search, voting | Evaluation on camera photographs, error analysis, additional unseen puzzle |
+| **T4** Tracking and Robustness | Lucas–Kanade tracking with RANSAC, five-state control, sharpness checks, occlusion handling | Coarse motion search, page identity check, memory of solved puzzles, recovery with ORB, evidence over several frames |
+| **T5** AR Projection and Integration | Transparent overlay, inverse projection, covering mask, mirror and debug modes | Status bar inside the frame, grid outline |
+| **Testing and documentation** | First automatic tests, synthetic experiments, initial documents | Extended tests, movement benchmark, evaluation of camera sessions, requirement audit, report draft, Arabic study book |
 
-### T2 Grid detection and perspective
+## 5. Accepted and Rejected Technical Decisions
 
-| Help used | Accepted | Rejected or changed |
+| Task | Accepted | Rejected or revised | Reason |
+|---|---|---|---|
+| **T1** | Gaussian filter. Adaptive threshold for the frame, Otsu after background normalization for letters | Bilateral filter as default. Otsu alone | The bilateral filter was slower without better reading. Otsu alone read only 60% of the letters under uneven light |
+| **T2** | Select the frame by its regular letter pattern | Select the largest rectangle | The largest rectangle can be the sheet of paper |
+| **T2** | Refuse a grid when the letters near a corner are not centred in their cells | Accept every detected frame. Refuse every frame whose sides cannot be measured | One wrong corner caused 31 wrong letters of 256 in a camera session. The stricter rule would also refuse correct pages |
+| **T3** | Template matching combined with simple shape features | Template matching alone | It confused similar letters such as R/P and O/Q. The features corrected all eight errors on the printed pages |
+| **T3** | Choose the orientation by the number of words found | Trained classifiers and OCR engines | Not permitted by the assignment |
+| **T4** | Coarse search before Lucas–Kanade | Lucas–Kanade alone. The first version of the coarse search | Letters repeat, so fast movement could shift the overlay by one cell. The first version was worse under zoom and rotation and was revised with a band-pass filter |
+| **T4** | Judge "other page", "covered" and "unclear" separately, over several frames | Decide from a single frame. Relax all limits | One blurred frame could delete a correct solution. Relaxed limits could place the overlay on wrong letters |
+| **T4** | Cross-check matching with PROSAC for ORB | Ratio test. Standard RANSAC at this point | Repeated letters make the ratio test discard correct matches. PROSAC was faster |
+| **T5** | Draw the overlay once on a flat canvas and project it in every frame | Status information in a side panel | The assignment requires it on the video frame itself |
+| **T5** | Hide lines on covered cells by comparison with the stored page | Detect occlusion by skin colour only | A pen does not have the colour of skin |
+| **Testing and documentation** | Report failures and separate the kinds of evidence | Present synthetic video as a camera test | The two kinds of result do not support the same claims |
+
+The optional parts T6, B1 and B2 were left out to concentrate on the mandatory tasks.
+
+## 6. Human Contributions and Responsibilities
+
+The student responsible for the development work:
+
+* analysed the requirements and planned the solution, with ChatGPT as a learning and discussion partner;
+* set the priorities, above all stable tracking before further features;
+* approved or rejected proposals, for example by refusing a general relaxation of the validation limits and by deciding to keep the additional techniques listed in section 7;
+* prepared the printed puzzles and word lists;
+* carried out the physical-camera experiments, identified practical failures and directed the improvements;
+* studied the algorithms and prepared for the individual defense.
+
+No manual authorship of particular source code is claimed. The contributions of the other team members are stated by the members themselves in the project report and are not described here.
+
+## 7. Verification and Academic Compliance
+
+**Runtime.** The application uses the Python standard library, NumPy and OpenCV. It contains no machine learning, no trained recognition model and no external OCR engine. The letter templates are rendered images of common fonts and involve no training.
+
+**Development tools.** Pillow is used only to render fonts and images in tests and experiments. The AI assistants are not needed to run the application.
+
+**Techniques outside the lab notebooks.** Some are named by the assignment, such as Lucas–Kanade tracking, the bilateral filter and projection profiles. Six further techniques are our choice: Shi–Tomasi points, the forward–backward check, PROSAC, cross-check matching, the Huber line fit and the variance of the Laplacian. All are classical methods without learned parameters. [LECTURE_TRACEABILITY.md](docs/LECTURE_TRACEABILITY.md) gives the source and purpose of every technique.
+
+**Validation.** Each kind of evidence is reported separately:
+
+| Evidence | What it shows | Example |
 |---|---|---|
-| **Codex:** contours, quadrilaterals, projection profiles, homography, cell map | Choosing the frame by its regular letter pattern, sub-pixel corners, matrix and inverse | Taking the largest rectangle: it can be the paper itself. A strict area limit: it failed on tilted pages |
-| **Claude Code:** convex hull, robust line through each frame side, corner check | The frame is found even if the DroidCam caption touches it. `centred` refuses a grid with one wrong corner. Added after 31 of 256 letters were wrong in a camera session on 18 December | A size limit of 0.010: it accepted a page of dots. Refusing every page whose sides could not be measured: correct pages would be lost too |
+| Automatic tests | Functions behave as specified, known errors do not return | 73 tests pass |
+| Printed pages as digital images | Reading without camera effects | 1431 of 1431 letters. These pages were also used in development |
+| Synthetic images and video (simulated) | Behaviour with exactly known truth | Reliable from 28 pixels per cell and up to 60° tilt |
+| Physical-camera photographs | Reading under real conditions | 7620 of 7794 letters (97.8%) on 63 pages. 15 further pages were not read |
+| Physical-camera sessions | Live tracking and speed | Median 13.8 to 27.9 FPS while tracking, with the debug window open |
 
-### T3 Letters and word search
+Complete results and failure cases are in [TESTING.md](docs/TESTING.md). The status of every requirement is in [FINAL_PROJECT_STATUS.md](docs/FINAL_PROJECT_STATUS.md).
 
-| Help used | Accepted | Rejected or changed |
-|---|---|---|
-| **Codex:** templates from 13 font files, normalized cross-correlation, shape features, four rotations, eight directions, tolerant search, voting | All of these. Holes and lower right ink correct the eight errors that plain template matching made in 1431 letters | OCR and trained classifiers: forbidden. A tight cell crop: it cut the tail of Q. `cv.gemm`: NumPy was faster here. A fixed number of votes: a test failed |
-| **Claude Code:** scoring of the camera photographs, error analysis, a new puzzle for validation | Single photographs: 7620 of 7794 letters right (97.8%), no false word. A new 13 × 13 puzzle in a font outside the templates | Calling some older photographs "wrongly detected Cedar pages": Claude was wrong, they were other puzzles and were read correctly. Checking against the editable word lists: replaced by the original course archives |
+## 8. Limitations and Individual Defense
 
-### T4 Tracking and robustness
+* The assistants had no access to the live camera. They evaluated recorded logs and images.
+* Limits and parameters were chosen with our own development material. It is not an independent test set.
+* One of seven evaluated camera sessions did not reach the required 15 FPS while tracking. The cause is unknown. In another session the camera image failed, and the overall median was 11.8 FPS.
+* **Physical verification is not complete.** Still open are the speed without the debug window, a continuous full turn, the additional unseen puzzle, a page of ordinary text, a pen over the words, lamp and shadow during tracking, and the exact command of the assignment.
+* AI-generated explanations can be wrong. They were compared with the source code, the notebooks and measurements, and errors found in this way were corrected.
 
-| Help used | Accepted | Rejected or changed |
-|---|---|---|
-| **Codex:** Lucas–Kanade, RANSAC, five states, sharpness check | All of these, and small corrections against the stored page | Variance of the Laplacian as the only sharpness check: it let motion blur pass. A second value for the weakest direction was added. The first version of the tracker lost the page during a full turn |
-| **Claude Code, first revision:** coarse search before Lucas–Kanade, page identity by letter shape, memory of solved puzzles, ORB | All of these. The solution returns without a new reading | **First coarse search: worse than before** under zoom and rotation (256 instead of 459 of 765 frames tracked). Repaired with a band-pass filter and several candidates. Normal RANSAC after ORB: PROSAC gave the answer faster. Ratio test of the lab: letters repeat, so it removed right matches |
-| **Claude Code, stabilization:** evidence over several frames, better stored page, loss records | "Other page", "covered" and "unclear" are three different answers. One bad frame no longer deletes the solution | A free shift for every cell: 4 of 60 blurred wrong pages looked right. Holding the drawing on any unclear frame: it was drawn in the wrong place. Lower limits everywhere: refused by the student |
-
-### T5 Projection and integration
-
-| Help used | Accepted | Rejected or changed |
-|---|---|---|
-| **Codex:** transparent canvas, projection with the inverse matrix, covering mask, mirror, debug window | All of these. The canvas is drawn once and only projected in each frame | Comparing pictures that are not aligned. Finding a hand only by skin colour: a pen has another colour |
-| **Claude Code:** status bar, stage times, grid outline, smoothing | Status bar **inside** the video picture, as page 5 asks | The older side panel: it was outside the picture |
-
-### Tests, report and other deliverables
-
-| Help used | Accepted | Rejected or changed |
-|---|---|---|
-| **Both:** tests and experiments | 73 automatic tests, results as CSV and JSON | Calling synthetic video a camera test. Changing expected values only to make a test pass |
-| **Claude Code:** README, documents, report draft, source references | References to notebook, section and cell, checked by a test | One wrong page number. CLAHE in the list of used techniques: the program does not use it |
-| **Claude Code:** final audit | 48 new random puzzles, seven camera sessions evaluated, bad results included in the report | An explanation for the session with only 13.9 FPS: the cause was not found, so none is given |
-| **Claude Code:** Arabic study book for the defense | [STUDY_BOOK_AR.html](docs/STUDY_BOOK_AR.html), with calculated examples | A sentence saying that repeated camera images do not vote. The source shows that they do |
-
-T6, B1 and B2 are optional. No work was done on them.
-
-## 4. Techniques outside the lab notebooks
-
-* **Named by the assignment:** Lucas–Kanade, sub-pixel corners, bilateral filter, projection profile, connected components.
-* **Proposed by the AI, kept by the student after the audit:** Shi–Tomasi points, forward and backward check, PROSAC, cross-check matching, Huber line fitting, variance of the Laplacian.
-
-All are classical calculations without training. The full list with sources is in [LECTURE_TRACEABILITY.md](docs/LECTURE_TRACEABILITY.md). The study book explains the six proposed techniques in their own chapter.
-
-## 5. How AI results were checked
-
-1. **Automatic tests** with real pixels, among them one that repeats the wrong-corner error.
-2. **Measurements** before and after a change. A change that made the result worse was repaired or removed.
-3. **Camera sessions** by the student. They showed errors that no synthetic test had found, for example the wrong corner.
-4. **Comparison with the assignment**, requirement by requirement: [FINAL_PROJECT_STATUS.md](docs/FINAL_PROJECT_STATUS.md).
-
-## 6. Limits
-
-* The assistants never saw the live camera. They evaluated only saved logs and pictures.
-* The limits in the program were chosen with our own test material, so this material is not an independent test.
-* Some checks with the camera are still open: [TESTING.md](docs/TESTING.md), section 8.
-* The individual defense is without an assistant. Every member must be able to explain the whole project.
+The individual defense takes place without an assistant. Every team member is responsible for understanding and explaining the complete project, including the parts generated with AI.
