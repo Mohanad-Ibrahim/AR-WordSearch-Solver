@@ -14,7 +14,7 @@ Read [AGENTS.md](AGENTS.md). In short:
 * Classical methods only: standard library, NumPy, OpenCV. No machine learning, no OCR library, no known puzzles in the program.
 * Do not change `references/`, `lectures/` or the word lists.
 * `results/live_camera/` shows a private room. It stays out of Git and is never uploaded.
-* Git is local only. Never push.
+* The Git repository is private on GitHub (decision of the student, 26 December 2026). Keep it private and push only when the student asks.
 * Report failures. Keep synthetic video and real camera results apart.
 * A physical result is claimed only after a physical session.
 
